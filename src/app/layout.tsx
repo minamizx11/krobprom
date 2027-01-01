@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Thai, Inter } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PrivacyModal, PrivacyModalProvider } from "@/components/PrivacyModal";
 import { ToastProvider } from "@/components/Toast";
+import { PwaRegister } from "@/components/PwaRegister";
 
 const ibmPlexSansThai = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
@@ -20,14 +21,52 @@ const inter = Inter({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.vercel.app";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0F766E" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F172A" },
+  ],
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "KrobProm (ครบพร้อม) — ชุดเครื่องมือเอกสาร ราชการ และสิทธิคนไทยแบบ Client-side 100%",
+    default:
+      "KrobProm (ครบพร้อม) — ชุดเครื่องมือเอกสาร ราชการ และสิทธิคนไทยแบบ Client-side 100%",
     template: "%s | KrobProm (ครบพร้อม)",
   },
   description:
-    "ชุดเครื่องมือฟรีสำหรับคนไทย ขีดคร่อมสำเนาบัตรประชาชน เช็กลิสต์ติดต่อราชการ เช็กสิทธิประกันสังคม ตรวจสัญญาเช่าหอพัก คำนวณค่าไฟ TOU วางแผนวันลาหยุดยาว และเช็กก่อนโอน ประมวลผลในเบราว์เซอร์ 100% ไม่อัปโหลดไฟล์",
+    "รวม 10 เครื่องมือฟรีเพื่อคนไทย ขีดคร่อมสำเนาบัตรประชาชน จัดรูปติดบัตร 4×6 นิ้ว รวมและย่อ PDF เช็กลิสต์ติดต่อราชการ เช็กสิทธิประกันสังคม ตรวจสัญญาเช่าหอพัก คำนวณค่าไฟ TOU วางแผนวันลา หารบิลสร้าง QR พร้อมเพย์ และเช็กก่อนโอน ประมวลผลในเบราว์เซอร์ 100% ไม่อัปโหลดไฟล์",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  openGraph: {
+    type: "website",
+    locale: "th_TH",
+    siteName: "KrobProm (ครบพร้อม)",
+    title:
+      "KrobProm (ครบพร้อม) — 10 เครื่องมือเอกสาร ราชการ และสิทธิคนไทยแบบ Client-side 100%",
+    description:
+      "ชุดเครื่องมือฟรีเพื่อคนไทย ทำงานในเบราว์เซอร์ 100% ไม่อัปโหลดไฟล์ส่วนตัวขึ้นเซิร์ฟเวอร์",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KrobProm (ครบพร้อม) — 10 เครื่องมือฟรีเพื่อคนไทย",
+    description:
+      "ขีดคร่อมบัตร จัดรูปติดบัตร ย่อ PDF เช็กสิทธิ ตรวจสัญญาหอพัก ค่าไฟ TOU และหารบิลพร้อมเพย์ แบบ Client-side 100%",
+  },
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('krobprom-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -37,8 +76,12 @@ export default function RootLayout({
   return (
     <html
       lang="th"
+      suppressHydrationWarning
       className={`${ibmPlexSansThai.variable} ${inter.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#1E293B]">
         <PrivacyModalProvider>
           <ToastProvider>
@@ -46,6 +89,7 @@ export default function RootLayout({
             <main className="flex-1">{children}</main>
             <Footer />
             <PrivacyModal />
+            <PwaRegister />
           </ToastProvider>
         </PrivacyModalProvider>
       </body>

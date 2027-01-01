@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ShieldCheck, Menu, X, Compass, ChevronDown } from "lucide-react";
 import { TOOLS, TOOL_CATEGORIES } from "@/data/tools";
 import { usePrivacyModal } from "@/components/PrivacyModal";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -180,8 +181,11 @@ export function Navbar() {
             title="คลิกเพื่อดูรายละเอียดความปลอดภัยแบบ Client-side 100%"
           >
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-            <span>Client-side 100%</span>
+            <span className="hidden sm:inline">Client-side 100%</span>
+            <span className="sm:hidden">100%</span>
           </button>
+
+          <ThemeToggle />
 
           <button
             type="button"

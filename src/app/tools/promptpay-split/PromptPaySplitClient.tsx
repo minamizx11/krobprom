@@ -948,7 +948,7 @@ export function PromptPaySplitClient() {
                 <img
                   src={qrDataUrl}
                   alt="PromptPay QR Code"
-                  className="h-52 w-52 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-xs"
+                  className="keep-light h-52 w-52 rounded-xl border border-[#E2E8F0] bg-white p-2 shadow-xs"
                 />
                 <p className="mt-2.5 text-xs font-semibold text-slate-600">
                   {activeQrTarget.label}

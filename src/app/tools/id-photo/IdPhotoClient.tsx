@@ -678,7 +678,7 @@ export function IdPhotoClient() {
             <div className="overflow-hidden rounded-xl border border-[#CBD5E1] bg-slate-100 p-2">
               <canvas
                 ref={sheetCanvasRef}
-                className="block h-auto w-full rounded-lg shadow-xs bg-white"
+                className="keep-light block h-auto w-full rounded-lg shadow-xs bg-white"
                 aria-label="พรีวิวแผ่นกระดาษ 4x6 นิ้วสำหรับสั่งอัดรูป"
               />
             </div>
