@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TOOLS } from "@/data/tools";
 import {
+  HOME_FAQS,
+  buildHomeJsonLd,
   buildToolJsonLd,
   getRelatedTools,
   getToolByPathname,
@@ -27,9 +29,7 @@ describe("toolSeo helpers", () => {
       expect(relatedA).toHaveLength(6);
       expect(relatedA.map((t) => t.id)).toEqual(relatedB.map((t) => t.id));
       expect(relatedA.some((t) => t.id === tool.id)).toBe(false);
-      // All returned tools should be unique
       expect(new Set(relatedA.map((t) => t.id)).size).toBe(6);
-      // At least 1 related tool should share the same category
       expect(relatedA.some((t) => t.category === tool.category)).toBe(true);
     }
   });
@@ -68,5 +68,22 @@ describe("toolSeo helpers", () => {
 
     const faqPage = jsonLd["@graph"][2] as { mainEntity: unknown[] };
     expect(faqPage.mainEntity).toHaveLength(faqs.length);
+  });
+
+  it("builds valid Home JSON-LD with WebSite SearchAction, Organization, ItemList, and FAQPage", () => {
+    const jsonLd = buildHomeJsonLd("https://example.com/");
+    expect(jsonLd["@context"]).toBe("https://schema.org");
+    expect(jsonLd["@graph"]).toHaveLength(4);
+
+    const types = jsonLd["@graph"].map((node) => node["@type"]);
+    expect(types).toEqual(["WebSite", "Organization", "ItemList", "FAQPage"]);
+
+    const webSite = jsonLd["@graph"][0] as {
+      potentialAction: { target: { urlTemplate: string } };
+    };
+    expect(webSite.potentialAction.target.urlTemplate).toBe(
+      "https://example.com/?q={search_term_string}"
+    );
+    expect(HOME_FAQS.length).toBeGreaterThanOrEqual(4);
   });
 });

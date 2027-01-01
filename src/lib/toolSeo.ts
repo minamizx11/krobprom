@@ -278,3 +278,86 @@ export function buildToolJsonLd(
     ],
   };
 }
+
+export const HOME_FAQS: ToolFaqItem[] = [
+  {
+    question: "KrobProm (ครบพร้อม) คืออะไร ใช้งานฟรีจริงไหม?",
+    answer: `KrobProm (ครบพร้อม) คือศูนย์รวม ${TOOLS.length} เครื่องมือออนไลน์ฟรีสำหรับคนไทย ครอบคลุมตั้งแต่การขีดคร่อมสำเนาบัตรประชาชน จัดรูปติดบัตร 4x6 จัดการไฟล์ PDF และรูปภาพ คำนวณภาษี-เงินเดือน-ค่าไฟ TOU เช็กสิทธิประกันสังคม ไปจนถึงเครื่องมือวิจัยและเรียนออนไลน์ ใช้งานได้ฟรี 100% ไม่มีค่าใช้จ่ายแอบแฝง`,
+  },
+  {
+    question: "ทำไม KrobProm ถึงปลอดภัยกว่าเว็บแปลงไฟล์หรือขีดคร่อมบัตรทั่วไป?",
+    answer:
+      "เพราะทุกเครื่องมือถูกออกแบบให้ประมวลผลแบบ Client-side 100% (Zero Upload) ภายในเบราว์เซอร์บนอุปกรณ์ของคุณเอง ไม่มีการส่งรูปบัตรประชาชน ไฟล์ PDF หรือข้อมูลส่วนตัวขึ้นเซิร์ฟเวอร์ภายนอก จึงลดความเสี่ยงข้อมูลรั่วไหลและสอดคล้องกับหลัก PDPA",
+  },
+  {
+    question: "ต้องสมัครสมาชิกหรือดาวน์โหลดโปรแกรมก่อนใช้งานไหม?",
+    answer:
+      "ไม่ต้องสมัครสมาชิก ไม่ต้องล็อกอิน และไม่ต้องติดตั้งโปรแกรมเสริม เปิดเบราว์เซอร์บนคอมพิวเตอร์หรือมือถือแล้วใช้งานได้ทันทีทุกเครื่องมือ พร้อมรองรับการปักหมุดเครื่องมือที่ใช้บ่อยและประวัติใช้งานล่าสุดในเครื่องของคุณเอง",
+  },
+  {
+    question: "สามารถติดตั้งเป็นแอปบนมือถือหรือใช้งานแบบ PWA ได้ไหม?",
+    answer:
+      "ได้ครับ เว็บไซต์รองรับมาตรฐาน PWA (Progressive Web App) สามารถกดปุ่มติดตั้ง (Install) หรือเพิ่มลงหน้าจอหลักบน Chrome, Edge และ Safari เพื่อเปิดใช้งานได้รวดเร็วเหมือนแอปในเครื่อง",
+  },
+];
+
+/**
+ * Generates Schema.org JSON-LD for the Home Page:
+ * WebSite (with SearchAction), Organization, ItemList, and FAQPage.
+ */
+export function buildHomeJsonLd(siteUrl: string) {
+  const cleanSiteUrl = siteUrl.replace(/\/+$/, "");
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${cleanSiteUrl}/#website`,
+        name: "KrobProm (ครบพร้อม)",
+        alternateName: ["ครบพร้อม", "KrobProm"],
+        url: `${cleanSiteUrl}/`,
+        inLanguage: "th",
+        description: `รวม ${TOOLS.length} เครื่องมือเอกสาร ราชการ สิทธิคนไทย การเงิน PDF รูปภาพ และการเรียนแบบ Client-side 100% ฟรีและไม่อัปโหลดไฟล์`,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${cleanSiteUrl}/?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${cleanSiteUrl}/#organization`,
+        name: "KrobProm (ครบพร้อม)",
+        url: `${cleanSiteUrl}/`,
+        logo: `${cleanSiteUrl}/icons/icon-512.png`,
+      },
+      {
+        "@type": "ItemList",
+        name: `รายการเครื่องมือทั้งหมดของ KrobProm (${TOOLS.length} เครื่องมือ)`,
+        numberOfItems: TOOLS.length,
+        itemListElement: TOOLS.slice(0, 20).map((tool, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: tool.name,
+          url: `${cleanSiteUrl}${tool.href}`,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: HOME_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+}
+

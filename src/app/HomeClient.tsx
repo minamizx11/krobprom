@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -11,7 +11,10 @@ import {
   X,
   Star,
   Clock,
+  ChevronDown,
+  HelpCircle,
 } from "lucide-react";
+import { HOME_FAQS } from "@/lib/toolSeo";
 import {
   TOOLS,
   TOOL_CATEGORIES,
@@ -24,13 +27,36 @@ import { ToolIcon } from "@/components/ToolIcon";
 import { useToolPreferences } from "@/lib/toolPreferences";
 import { useToast } from "@/components/Toast";
 
+function subscribePopState(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function getUrlSearchQuery(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return new URLSearchParams(window.location.search).get("q") ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export function HomeClient() {
   const { openModal } = usePrivacyModal();
   const { showToast } = useToast();
   const { favorites, recent, toggleFavorite, trackRecent, clearRecent } =
     useToolPreferences();
 
-  const [query, setQuery] = useState("");
+  const urlQuery = useSyncExternalStore(
+    subscribePopState,
+    getUrlSearchQuery,
+    () => ""
+  );
+  const [userQuery, setUserQuery] = useState<string | null>(null);
+  const query = userQuery ?? urlQuery;
+  const setQuery = (next: string) => setUserQuery(next);
+
   const [selectedCategory, setSelectedCategory] = useState<"all" | ToolCategory>(
     "all"
   );
@@ -369,6 +395,80 @@ export function HomeClient() {
           >
             ดูรายละเอียดความปลอดภัย
           </button>
+        </div>
+      </section>
+
+      {/* Home SEO Overview & FAQ Section */}
+      <section
+        aria-labelledby="home-seo-heading"
+        className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 space-y-6"
+      >
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-xs">
+          <h2
+            id="home-seo-heading"
+            className="text-lg sm:text-xl font-bold text-[#1E293B]"
+          >
+            ครบจบในเว็บเดียว: {TOOLS.length} เครื่องมือออนไลน์ฟรีเพื่อคนไทย
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            KrobProm (ครบพร้อม) รวบรวมเครื่องมือที่คนไทยใช้จริงในชีวิตประจำวันไว้ครบทุกหมวด
+            ทั้งการเตรียมเอกสารราชการอย่างปลอดภัย การเช็กสิทธิผู้บริโภคและแรงงาน การวางแผนการเงิน-ภาษี
+            การจัดการไฟล์ PDF และรูปภาพ ตลอดจนเครื่องมือสำหรับนักศึกษาและคนทำงาน โดยทุกฟีเจอร์ทำงานบนเบราว์เซอร์ 100%
+          </p>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {TOOL_CATEGORIES.map((cat) => {
+              const count = TOOLS.filter((t) => t.category === cat.id).length;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(cat.id);
+                    setQuery("");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left hover:border-[#99F6E4] hover:bg-[#F0FDFA]/60 transition-colors cursor-pointer"
+                >
+                  <div className="text-xs font-bold text-[#0F766E]">
+                    {cat.shortLabel} ({count})
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    {cat.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-xs">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]">
+              <HelpCircle className="h-4 w-4" />
+            </span>
+            <h2 className="text-base sm:text-lg font-bold text-[#1E293B]">
+              คำถามที่พบบ่อยเกี่ยวกับ KrobProm (ครบพร้อม)
+            </h2>
+          </div>
+
+          <div className="divide-y divide-[#E2E8F0]">
+            {HOME_FAQS.map((faq, index) => (
+              <details
+                key={faq.question}
+                open={index === 0}
+                className="group py-3.5 first:pt-1 last:pb-1"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[#1E293B] hover:text-[#0F766E] transition-colors">
+                  <span>{faq.question}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180 group-open:text-[#0F766E]" />
+                </summary>
+                <p className="mt-2.5 pr-6 text-sm leading-relaxed text-slate-600">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </div>
