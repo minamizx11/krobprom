@@ -69,6 +69,16 @@ import {
   Mail,
   Briefcase,
   Tag,
+  Sparkles,
+  GitCompare,
+  ListFilter,
+  ArrowLeftRight,
+  Award,
+  Binary,
+  Divide,
+  Shapes,
+  BookOpen,
+  Layers,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -145,6 +155,16 @@ const ICON_COMPONENTS: Record<
   Mail,
   Briefcase,
   Tag,
+  Sparkles,
+  GitCompare,
+  ListFilter,
+  ArrowLeftRight,
+  Award,
+  Binary,
+  Divide,
+  Shapes,
+  BookOpen,
+  Layers,
 };
 
 interface ToolIconProps {

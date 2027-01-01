@@ -90,7 +90,17 @@ export interface ToolItem {
     | "Barcode"
     | "Mail"
     | "Briefcase"
-    | "Tag";
+    | "Tag"
+    | "Sparkles"
+    | "GitCompare"
+    | "ListFilter"
+    | "ArrowLeftRight"
+    | "Award"
+    | "Binary"
+    | "Divide"
+    | "Shapes"
+    | "BookOpen"
+    | "Layers";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -1259,6 +1269,156 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["SKU", "รหัสสินค้า", "สต็อก", "ขายของออนไลน์", "CSV", "Bulk SKU"],
     highlights: ["สร้างรหัส SKU ทีละหลายรายการ", "จัดรูปแบบตัวพิมพ์ใหญ่มาตรฐาน", "คัดลอกทั้งหมด & ส่งออก CSV"],
+  },
+  {
+    id: "slug-cleaner",
+    slug: "slug-cleaner",
+    href: "/tools/slug-cleaner",
+    name: "ทำความสะอาดชื่อไฟล์ & URL Slug",
+    shortName: "ล้างชื่อไฟล์ & URL Slug",
+    tagline: "ลบอักขระต้องห้าม แปลงช่องว่างเป็น - หรือ _ รองรับภาษาไทย-อังกฤษ คัดลอกคลิกเดียว",
+    description:
+      "แปลงข้อความเป็นชื่อไฟล์ที่ปลอดภัยบนทุก OS (ลบ <>:\"/\\|?*), สร้าง URL Slug สำหรับ SEO หรือจัดระเบียบช่องว่างซ้ำซ้อนได้ทันที",
+    category: "work-study",
+    iconName: "Sparkles",
+    clientOnlyBadge: true,
+    keywords: ["URL slug", "ชื่อไฟล์", "clean filename", "ลบช่องว่าง", "SEO"],
+    highlights: ["3 โหมด: Slug / ชื่อไฟล์ / ล้างช่องว่าง", "รองรับภาษาไทย & อังกฤษ", "คัดลอกผลลัพธ์คลิกเดียว"],
+  },
+  {
+    id: "text-diff",
+    slug: "text-diff",
+    href: "/tools/text-diff",
+    name: "เปรียบเทียบข้อความ 2 ชุด (Text Diff)",
+    shortName: "เทียบข้อความ (Text Diff)",
+    tagline: "วางข้อความเก่า vs ใหม่ ไฮไลต์บรรทัดที่เพิ่ม (เขียว) และลบ (แดง) ด้วยอัลกอริทึม LCS",
+    description:
+      "เปรียบเทียบเอกสาร สัญญา หรือโค้ด 2 เวอร์ชันทีละบรรทัด แสดงไฮไลต์ส่วนที่เพิ่ม ลบ และคงเดิม พร้อมตัวเลขสรุปความแตกต่างชัดเจน",
+    category: "work-study",
+    iconName: "GitCompare",
+    clientOnlyBadge: true,
+    keywords: ["Text Diff", "เทียบข้อความ", "เปรียบเทียบเอกสาร", "diff", "ตรวจแก้งาน"],
+    highlights: ["เทียบทีละบรรทัดด้วย LCS", "ไฮไลต์สีเขียว/แดงชัดเจน", "สรุปจำนวนบรรทัดเพิ่ม/ลบ"],
+  },
+  {
+    id: "list-dedupe",
+    slug: "list-dedupe",
+    href: "/tools/list-dedupe",
+    name: "ตัดรายการซ้ำ & เรียงลำดับบรรทัด",
+    shortName: "ตัดซ้ำ & เรียงบรรทัด",
+    tagline: "วางรายชื่อ/รายการยาวๆ ตัดซ้ำอัตโนมัติ เรียง ก–ฮ / A–Z พร้อมดาวน์โหลด .txt",
+    description:
+      "ลบรายการที่ซ้ำกันและบรรทัดว่างออกจากลิสต์ยาวๆ รองรับตัวเลือกไม่สนตัวพิมพ์เล็ก-ใหญ่ เรียงลำดับ ก–ฮ / A–Z หรือย้อนกลับ และดาวน์โหลดเป็นไฟล์ .txt",
+    category: "work-study",
+    iconName: "ListFilter",
+    clientOnlyBadge: true,
+    keywords: ["ตัดซ้ำ", "dedupe", "เรียงรายชื่อ", "เรียง ก-ฮ", "sort lines", "txt"],
+    highlights: ["ตัดบรรทัดซ้ำอัตโนมัติ", "เรียง ก–ฮ / A–Z แม่นยำ", "คัดลอก & ดาวน์โหลด .txt"],
+  },
+  {
+    id: "csv-json-converter",
+    slug: "csv-json-converter",
+    href: "/tools/csv-json-converter",
+    name: "แปลงไฟล์ CSV ↔ JSON",
+    shortName: "แปลง CSV ⇄ JSON",
+    tagline: "สลับโหมดแปลง CSV เป็น JSON และ JSON เป็น CSV รองรับมาตรฐาน RFC 4180 ในเครื่อง",
+    description:
+      "วางข้อความหรืออัปโหลดไฟล์ .csv / .json เพื่อแปลงสลับไปมา รองรับเครื่องหมายคำพูดและคอมม่าในช่องข้อมูล พร้อมปุ่มคัดลอกและดาวน์โหลดผลลัพธ์",
+    category: "work-study",
+    iconName: "ArrowLeftRight",
+    clientOnlyBadge: true,
+    keywords: ["CSV", "JSON", "แปลงไฟล์", "converter", "ข้อมูลตาราง", "RFC 4180"],
+    highlights: ["แปลงสลับ CSV ⇄ JSON", "รองรับ \"\" และคอมม่าในช่อง", "อัปโหลด & ดาวน์โหลดไฟล์ได้"],
+  },
+  {
+    id: "tcas-score-calc",
+    slug: "tcas-score-calc",
+    href: "/tools/tcas-score-calc",
+    name: "คำนวณคะแนนสอบ TCAS (TGAT/TPAT/A-Level)",
+    shortName: "คำนวณคะแนน TCAS",
+    tagline: "กรอกคะแนนดิบและค่าน้ำหนัก % ของแต่ละวิชา คำนวณคะแนนรวมเต็ม 100 พร้อมพรีเซ็ต",
+    description:
+      "เพิ่ม/ลบรายวิชา TGAT, TPAT และ A-Level กรอกคะแนนที่ได้ คะแนนเต็ม และค่าน้ำหนัก % ระบบตรวจผลรวมน้ำหนัก 100% และคำนวณคะแนนรวมอัตโนมัติ",
+    category: "work-study",
+    iconName: "Award",
+    clientOnlyBadge: true,
+    keywords: ["TCAS", "TGAT", "TPAT", "A-Level", "คำนวณคะแนนสอบ", "แอดมิชชัน"],
+    highlights: ["พรีเซ็ตสายวิทย์ / ศิลป์ / บริหาร", "ตรวจค่าน้ำหนักรวมครบ 100%", "เพิ่ม/ลบวิชาได้อิสระ"],
+  },
+  {
+    id: "number-base",
+    slug: "number-base",
+    href: "/tools/number-base",
+    name: "แปลงเลขฐาน 2 / 8 / 10 / 16",
+    shortName: "แปลงเลขฐาน 2/8/10/16",
+    tagline: "กรอกเลขฐานใดก็ได้ แปลงครบทั้ง 4 ฐานทันทีด้วย BigInt รองรับเลขขนาดใหญ่",
+    description:
+      "แปลงเลขฐานสอง (Binary), ฐานแปด (Octal), ฐานสิบ (Decimal) และฐานสิบหก (Hexadecimal) ด้วย BigInt รองรับค่าติดลบและตัวเลขขนาดใหญ่เกิน 64-bit",
+    category: "work-study",
+    iconName: "Binary",
+    clientOnlyBadge: true,
+    keywords: ["เลขฐาน", "Binary", "Hexadecimal", "Octal", "Decimal", "แปลงเลขฐาน"],
+    highlights: ["แปลงพร้อมกันครบทั้ง 4 ฐาน", "รองรับเลขใหญ่ด้วย BigInt", "คัดลอกแต่ละฐานในคลิกเดียว"],
+  },
+  {
+    id: "percentage-calc",
+    slug: "percentage-calc",
+    href: "/tools/percentage-calc",
+    name: "เครื่องคิดเลขเปอร์เซ็นต์ 4 โหมด",
+    shortName: "คิดเลขเปอร์เซ็นต์",
+    tagline: "หา X% ของ Y, X เป็นกี่ % ของ Y, เปอร์เซ็นต์เพิ่ม/ลด และหาราคาเต็มก่อนลด",
+    description:
+      "รวม 4 สูตรเปอร์เซ็นต์ที่ใช้บ่อยที่สุดในชีวิตประจำวันและการทำงาน พร้อมแสดงวิธีคิดชัดเจนและป้องกันการหารด้วยศูนย์",
+    category: "work-study",
+    iconName: "Divide",
+    clientOnlyBadge: true,
+    keywords: ["เปอร์เซ็นต์", "คิดเปอร์เซ็นต์", "ส่วนลด", "percentage", "ราคาเต็มก่อนลด"],
+    highlights: ["ครบ 4 โหมดเปอร์เซ็นต์ยอดฮิต", "หาราคาเต็มก่อนลดราคาได้", "แสดงสูตรและวิธีคิดชัดเจน"],
+  },
+  {
+    id: "geometry-calc",
+    slug: "geometry-calc",
+    href: "/tools/geometry-calc",
+    name: "คำนวณพื้นที่ & ปริมาตรเรขาคณิต",
+    shortName: "พื้นที่ & ปริมาตรเรขาคณิต",
+    tagline: "คำนวณพื้นที่ เส้นรอบวง พื้นที่ผิว และปริมาตรของรูปทรง 2D/3D ครบ 7 รูปทรง",
+    description:
+      "รองรับสี่เหลี่ยม สามเหลี่ยม วงกลม สี่เหลี่ยมคางหมู ทรงกระบอก ทรงกลม และทรงกรวย แสดงทั้งสูตรคำนวณและผลลัพธ์แม่นยำทันที",
+    category: "work-study",
+    iconName: "Shapes",
+    clientOnlyBadge: true,
+    keywords: ["พื้นที่", "ปริมาตร", "เรขาคณิต", "ทรงกระบอก", "วงกลม", "คณิตศาสตร์"],
+    highlights: ["ครบ 7 รูปทรง 2D และ 3D", "แสดงสูตรคำนวณกำกับทุกข้อ", "คำนวณทั้งพื้นที่ผิว & ปริมาตร"],
+  },
+  {
+    id: "apa-citation",
+    slug: "apa-citation",
+    href: "/tools/apa-citation",
+    name: "สร้างบรรณานุกรม APA 7th อัตโนมัติ",
+    shortName: "บรรณานุกรม APA 7th",
+    tagline: "สร้างบรรณานุกรมหนังสือ เว็บไซต์ และวารสารตามมาตรฐาน APA 7th รองรับไทย-อังกฤษ",
+    description:
+      "กรอกข้อมูลผู้แต่ง ปี (พ.ศ./ค.ศ.) ชื่อเรื่อง แหล่งที่มา และ URL สร้างรูปแบบ APA 7th อัตโนมัติ พร้อมสะสมเป็นรายการบรรณานุกรมและคัดลอกทั้งหมดได้",
+    category: "work-study",
+    iconName: "BookOpen",
+    clientOnlyBadge: true,
+    keywords: ["APA 7", "บรรณานุกรม", "อ้างอิง", "citation", "รายงาน", "วิจัย"],
+    highlights: ["ครบ 3 ประเภท: หนังสือ/เว็บ/วารสาร", "รองรับปี พ.ศ. ไทย & อังกฤษ", "สะสม Bibliography List คัดลอกรวม"],
+  },
+  {
+    id: "flashcards",
+    slug: "flashcards",
+    href: "/tools/flashcards",
+    name: "การ์ดคำศัพท์ช่วยจำ (Flashcards)",
+    shortName: "Flashcards ช่วยจำ",
+    tagline: "สร้างชุดการ์ดคำถาม-คำตอบ พลิกดูเฉลย สุ่มลำดับ ติ๊กจำได้แล้ว และนำเข้า/ส่งออก CSV",
+    description:
+      "ฝึกท่องจำคำศัพท์หรือเนื้อหาสอบด้วยการ์ดพลิกหน้า-หลัง บันทึกลงเครื่องอัตโนมัติ สุ่มสลับการ์ด ติดตามความคืบหน้า และนำเข้า/ส่งออกเป็นข้อความ/CSV ได้",
+    category: "work-study",
+    iconName: "Layers",
+    clientOnlyBadge: true,
+    keywords: ["Flashcards", "การ์ดคำศัพท์", "ท่องศัพท์", "อ่านหนังสือสอบ", "CSV"],
+    highlights: ["พลิกการ์ด + สุ่มลำดับ (Shuffle)", "บันทึกอัตโนมัติในเครื่อง", "นำเข้า & ส่งออก CSV ได้"],
   },
 ];
 
