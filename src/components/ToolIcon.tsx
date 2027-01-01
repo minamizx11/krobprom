@@ -34,6 +34,12 @@ import {
   Map,
   Clock,
   Luggage,
+  GraduationCap,
+  CheckSquare,
+  HeartPulse,
+  ChefHat,
+  Dices,
+  Timer,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -75,6 +81,12 @@ const ICON_COMPONENTS: Record<
   Map,
   Clock,
   Luggage,
+  GraduationCap,
+  CheckSquare,
+  HeartPulse,
+  ChefHat,
+  Dices,
+  Timer,
 };
 
 interface ToolIconProps {

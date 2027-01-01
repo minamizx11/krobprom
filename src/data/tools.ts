@@ -55,7 +55,13 @@ export interface ToolItem {
     | "Wind"
     | "Map"
     | "Clock"
-    | "Luggage";
+    | "Luggage"
+    | "GraduationCap"
+    | "CheckSquare"
+    | "HeartPulse"
+    | "ChefHat"
+    | "Dices"
+    | "Timer";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -684,6 +690,96 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["จัดกระเป๋า", "พาวเวอร์แบงก์", "Wh", "mAh", "ขึ้นเครื่อง", "ท่องเที่ยว", "IATA"],
     highlights: ["เช็กลิสต์ 4 ประเภททริป", "คำนวณ mAh → Wh", "ตรวจกฎการบิน IATA"],
+  },
+  {
+    id: "gpa-calc",
+    slug: "gpa-calc",
+    href: "/tools/gpa-calc",
+    name: "คำนวณเกรด GPA / GPAX",
+    shortName: "คำนวณเกรด GPA/GPAX",
+    tagline: "คำนวณเกรดเฉลี่ยเทอม เกรดสะสม GPAX และจำลองเกรดที่ต้องทำในเทอมหน้า",
+    description:
+      "รองรับเกรดมาตรฐานไทย 8 ระดับ (A ถึง F) เพิ่ม/ลบรายวิชาได้ไม่จำกัด กรอก GPAX เดิมเพื่อคำนวณเกรดสะสมใหม่และวางแผนเกรดเป้าหมาย",
+    category: "work-study",
+    iconName: "GraduationCap",
+    clientOnlyBadge: true,
+    keywords: ["GPA", "GPAX", "เกรดเฉลี่ย", "เกรดสะสม", "มหาลัย", "การเรียน"],
+    highlights: ["เกรดไทย 8 ระดับ A–F", "คำนวณ GPAX สะสม", "จำลองเกรดเป้าหมายเทอมหน้า"],
+  },
+  {
+    id: "attendance-quota",
+    slug: "attendance-quota",
+    href: "/tools/attendance-quota",
+    name: "คำนวณโควต้าขาดเรียน 80%",
+    shortName: "โควต้าขาดเรียน 80%",
+    tagline: "เช็กจำนวนครั้งที่ยังขาดเรียนได้ตามเกณฑ์เข้าเรียน 80% ป้องกันติด มส.",
+    description:
+      "กรอกจำนวนคาบเรียนตลอดเทอมและจำนวนครั้งที่ขาดไปแล้ว เพื่อดูเปอร์เซ็นต์การเข้าเรียน โควต้าคงเหลือ และป้ายเตือนเมื่อใกล้ติด มส.",
+    category: "work-study",
+    iconName: "CheckSquare",
+    clientOnlyBadge: true,
+    keywords: ["ขาดเรียน", "มส.", "เข้าเรียน 80%", "โควต้าขาดเรียน", "นักศึกษา"],
+    highlights: ["เกณฑ์มาตรฐาน 80%", "Progress Bar ชัดเจน", "เตือนก่อนติด มส."],
+  },
+  {
+    id: "health-calc",
+    slug: "health-calc",
+    href: "/tools/health-calc",
+    name: "คำนวณ BMI, BMR, TDEE & น้ำดื่ม",
+    shortName: "คำนวณ BMI & TDEE",
+    tagline: "คำนวณดัชนีมวลกายเกณฑ์เอเชีย-แปซิฟิก พลังงานต่อวัน และปริมาณน้ำดื่มแนะนำ",
+    description:
+      "ใช้เกณฑ์ BMI เอเชีย-แปซิฟิก (WHO Asia-Pacific) สูตร BMR Mifflin-St Jeor คำนวณ TDEE ตามระดับกิจกรรม และปริมาณน้ำดื่มต่อวัน",
+    category: "rights-consumer",
+    iconName: "HeartPulse",
+    clientOnlyBadge: true,
+    keywords: ["BMI", "BMR", "TDEE", "แคลอรี", "ลดน้ำหนัก", "น้ำดื่ม", "สุขภาพ"],
+    highlights: ["เกณฑ์ BMI เอเชีย-แปซิฟิก", "สูตร BMR Mifflin-St Jeor", "แนะนำน้ำดื่มต่อวัน"],
+  },
+  {
+    id: "cooking-unit",
+    slug: "cooking-unit",
+    href: "/tools/cooking-unit",
+    name: "แปลงหน่วยตวงทำอาหาร & อบขนม",
+    shortName: "แปลงหน่วยทำอาหาร",
+    tagline: "แปลงถ้วย ช้อนโต๊ะ ช้อนชา กรัม ออนซ์ อุณหภูมิเตาอบ °C⇄°F และคูณสูตรอาหาร",
+    description:
+      "แปลงปริมาตร (ml/tsp/tbsp/cup/l) น้ำหนัก (g/kg/oz/lb) อุณหภูมิเตาอบ °C ⇄ °F พร้อมตัวปรับคูณสูตรอาหารตามจำนวนเสิร์ฟ",
+    category: "rights-consumer",
+    iconName: "ChefHat",
+    clientOnlyBadge: true,
+    keywords: ["ตวงอาหาร", "อบขนม", "ช้อนโต๊ะ", "ถ้วยตวง", "องศาเตาอบ", "ปรับสูตร"],
+    highlights: ["ปริมาตร / น้ำหนัก / เตาอบ", "°C ⇄ °F แม่นยำ", "ตัวปรับคูณสูตรอาหาร"],
+  },
+  {
+    id: "random-picker",
+    slug: "random-picker",
+    href: "/tools/random-picker",
+    name: "สุ่มจับฉลาก & แบ่งกลุ่ม",
+    shortName: "สุ่มจับฉลาก / แบ่งทีม",
+    tagline: "สุ่มผู้โชคดีไม่ซ้ำ สุ่มเมนูข้าวเที่ยง และแบ่งกลุ่มแบบสมดุลด้วย Web Crypto",
+    description:
+      "วางรายชื่อบรรทัดละ 1 ชื่อ เลือกสุ่มผู้โชคดี N คนไม่ซ้ำหรือแบ่งเป็น N ทีมอย่างยุติธรรมด้วย Web Crypto API พร้อมพรีเซ็ตเมนูข้าวเที่ยง",
+    category: "work-study",
+    iconName: "Dices",
+    clientOnlyBadge: true,
+    keywords: ["สุ่มชื่อ", "จับฉลาก", "แบ่งกลุ่ม", "แบ่งทีม", "สุ่มเมนูข้าวเที่ยง", "random"],
+    highlights: ["สุ่มด้วย Web Crypto แท้", "พรีเซ็ตเมนูข้าวเที่ยง", "แบ่งทีมสมดุล + คัดลอกผล"],
+  },
+  {
+    id: "pomodoro",
+    slug: "pomodoro",
+    href: "/tools/pomodoro",
+    name: "จับเวลา Pomodoro & โฟกัส",
+    shortName: "จับเวลา Pomodoro",
+    tagline: "นาฬิกาจับเวลาโฟกัส 25/5/15 นาที พร้อมเสียงแจ้งเตือน Offline และรายการ Task",
+    description:
+      "ปรับนาทีโฟกัสและเวลาพักได้อิสระ มีเสียงแจ้งเตือนผ่าน Web Audio API (ทำงาน Offline 100%) พร้อมจดรายการ Task ประจำวันในเครื่อง",
+    category: "work-study",
+    iconName: "Timer",
+    clientOnlyBadge: true,
+    keywords: ["Pomodoro", "จับเวลา", "โฟกัส", "อ่านหนังสือ", "ทำงาน", "Task"],
+    highlights: ["ปรับเวลาโฟกัส/พักได้", "เสียง Web Audio Offline", "รายการ Task ในเครื่อง"],
   },
 ];
 
