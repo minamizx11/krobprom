@@ -40,7 +40,7 @@ export function Footer() {
           {/* Tool Links */}
           <div className="md:col-span-7">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              เครื่องมือทั้ง 7 รายการ
+              เครื่องมือทั้งหมด ({TOOLS.length} รายการ)
             </h3>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {TOOLS.map((tool) => (

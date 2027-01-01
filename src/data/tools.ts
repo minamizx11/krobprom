@@ -26,7 +26,10 @@ export interface ToolItem {
     | "Building2"
     | "Zap"
     | "CalendarDays"
-    | "SearchCheck";
+    | "SearchCheck"
+    | "UserSquare2"
+    | "FileDown"
+    | "QrCode";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -214,6 +217,75 @@ export const TOOLS: ToolItem[] = [
       "1441",
     ],
     highlights: ["สแกนข้อความ Offline", "ตรวจสูตรเลข 13 หลัก", "ลิงก์ตรง DBD & อย."],
+  },
+  {
+    id: "id-photo",
+    slug: "id-photo",
+    href: "/tools/id-photo",
+    name: "จัดรูปติดบัตรลงกระดาษ 4×6 นิ้ว",
+    shortName: "จัดรูปติดบัตร 4×6",
+    tagline: "จัดเรียงรูปติดบัตร 1 / 1.5 / 2 นิ้ว และพาสปอร์ต 300 DPI พร้อมส่งอัดทันที",
+    description:
+      "รองรับขนาดมาตรฐานไทย 1 นิ้ว (12 รูป), 1.5 นิ้ว (8 รูป), 2 นิ้ว (6 รูป) และพาสปอร์ต ปรับซูม-เลื่อนตำแหน่งพร้อมเส้นประแนวสายตาและรอยตัด ส่งออก JPG 300 DPI ในเครื่อง 100%",
+    category: "docs-gov",
+    iconName: "UserSquare2",
+    clientOnlyBadge: true,
+    keywords: [
+      "รูปติดบัตร",
+      "1 นิ้ว",
+      "1.5 นิ้ว",
+      "2 นิ้ว",
+      "พาสปอร์ต",
+      "4x6",
+      "อัดรูป",
+      "300 DPI",
+    ],
+    highlights: ["กระดาษ 4×6 นิ้ว 300 DPI", "มีเส้นนำสายตา & รอยตัด", "ไม่อัปโหลดรูป 100%"],
+  },
+  {
+    id: "pdf-prep",
+    slug: "pdf-prep",
+    href: "/tools/pdf-prep",
+    name: "รวมรูปเป็น PDF & ย่อขนาดไฟล์ PDF",
+    shortName: "รวมรูป & ย่อ PDF",
+    tagline: "รวมภาพเอกสารเป็น PDF และบีบอัดไฟล์ PDF ให้เล็กผ่านเว็บราชการ",
+    description:
+      "รวมหลายภาพ (JPG/PNG/WebP) เป็น PDF จัดเรียงหน้าได้ หรือย่อขนาดไฟล์ PDF ที่ใหญ่เกินเกณฑ์เว็บยื่นเอกสาร ประมวลผลในเบราว์เซอร์ 100% ไม่ต้องพึ่งเซิร์ฟเวอร์",
+    category: "docs-gov",
+    iconName: "FileDown",
+    clientOnlyBadge: true,
+    keywords: [
+      "PDF",
+      "รวมรูปเป็น PDF",
+      "ย่อขนาด PDF",
+      "บีบอัด PDF",
+      "ส่งเอกสารออนไลน์",
+      "A4",
+    ],
+    highlights: ["รวมรูปได้สูงสุด 30 หน้า", "ย่อ PDF พร้อมเทียบขนาด", "ประมวลผล Offline 100%"],
+  },
+  {
+    id: "promptpay-split",
+    slug: "promptpay-split",
+    href: "/tools/promptpay-split",
+    name: "หารบิล & สร้าง QR พร้อมเพย์",
+    shortName: "หารบิล & QR พร้อมเพย์",
+    tagline: "หารค่าอาหารทั้งแบบเท่ากันและตามรายการ พร้อมสร้าง QR พร้อมเพย์ส่งเข้ากลุ่ม",
+    description:
+      "คำนวณ Service Charge และ VAT 7% อัตโนมัติ แยกยอดรายคน สร้าง QR พร้อมเพย์มาตรฐาน EMVCo (CRC16) คัดลอกสรุปส่ง LINE และดาวน์โหลดการ์ดสรุปพร้อม QR เป็นภาพ PNG",
+    category: "finance-life",
+    iconName: "QrCode",
+    clientOnlyBadge: true,
+    keywords: [
+      "หารบิล",
+      "หารค่าอาหาร",
+      "พร้อมเพย์",
+      "PromptPay",
+      "QR Code",
+      "Service Charge",
+      "VAT",
+    ],
+    highlights: ["หารเท่ากัน / ตามรายการ", "สร้าง QR มาตรฐาน ธปท.", "ดาวน์โหลดการ์ดส่ง LINE"],
   },
 ];
 

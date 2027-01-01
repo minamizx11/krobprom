@@ -11,6 +11,9 @@ import {
   Zap,
   CalendarDays,
   SearchCheck,
+  UserSquare2,
+  FileDown,
+  QrCode,
   ArrowRight,
   Lock,
   Sparkles,
@@ -33,6 +36,9 @@ const ICON_MAP: Record<ToolItem["iconName"], React.ComponentType<{ className?: s
   Zap,
   CalendarDays,
   SearchCheck,
+  UserSquare2,
+  FileDown,
+  QrCode,
 };
 
 export function HomeClient() {
@@ -77,9 +83,9 @@ export function HomeClient() {
             </h1>
 
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
-              รวม 7 เครื่องมือชีวิตประจำวันที่ใช้งานได้จริงทันทีในเบราว์เซอร์
-              ตั้งแต่ขีดคร่อมสำเนาบัตร เช็กลิสต์เอกสารราชการ ตรวจสัญญาหอพัก คำนวณค่าไฟ TOU
-              ไปจนถึงสแกนข้อความมิจฉาชีพ — ฟรี ปลอดภัย ไม่อัปโหลดข้อมูลส่วนตัว
+              รวม {TOOLS.length} เครื่องมือชีวิตประจำวันที่ใช้งานได้จริงทันทีในเบราว์เซอร์
+              ตั้งแต่ขีดคร่อมสำเนาบัตร จัดรูปติดบัตร รวม/ย่อ PDF เช็กลิสต์ราชการ ตรวจสัญญาหอพัก คำนวณค่าไฟ TOU
+              หารบิลพร้อมเพย์ ไปจนถึงสแกนข้อความมิจฉาชีพ — ฟรี ปลอดภัย ไม่อัปโหลดข้อมูลส่วนตัว
             </p>
           </div>
 
