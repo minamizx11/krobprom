@@ -49,7 +49,13 @@ export interface ToolItem {
     | "Store"
     | "Languages"
     | "Ruler"
-    | "KeyRound";
+    | "KeyRound"
+    | "Fuel"
+    | "FileBadge"
+    | "Wind"
+    | "Map"
+    | "Clock"
+    | "Luggage";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -588,6 +594,96 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["รหัสผ่าน", "password generator", "Entropy", "ความปลอดภัย", "สุ่มรหัส"],
     highlights: ["Web Crypto API แท้", "วัดค่า Entropy (bits)", "ไม่ส่งรหัสออกนอกเครื่อง"],
+  },
+  {
+    id: "fuel-ev-calc",
+    slug: "fuel-ev-calc",
+    href: "/tools/fuel-ev-calc",
+    name: "เทียบค่าน้ำมัน vs ชาร์จรถ EV",
+    shortName: "ค่าน้ำมัน vs EV",
+    tagline: "เปรียบเทียบค่าเดินทางรถน้ำมันกับรถไฟฟ้า EV และหารค่าน้ำมันตามจำนวนคน",
+    description:
+      "คำนวณค่าน้ำมันต่อทริปเทียบกับค่าชาร์จรถ EV (พรีเซ็ตไฟบ้าน TOU / ไฟบ้านปกติ / ตู้ DC) พร้อมแสดงบาท/กม. และส่วนต่างประหยัดต่อปี",
+    category: "finance-life",
+    iconName: "Fuel",
+    clientOnlyBadge: true,
+    keywords: ["ค่าน้ำมัน", "รถไฟฟ้า", "EV", "ชาร์จไฟ", "TOU", "หารค่าน้ำมัน"],
+    highlights: ["พรีเซ็ตค่าไฟ TOU / DC", "เทียบต้นทุนบาท/กม.", "หารค่าเดินทางตามจำนวนคน"],
+  },
+  {
+    id: "car-tax",
+    slug: "car-tax",
+    href: "/tools/car-tax",
+    name: "คำนวณภาษีรถยนต์ประจำปี & พ.ร.บ.",
+    shortName: "ภาษีรถยนต์ & พ.ร.บ.",
+    tagline: "คำนวณภาษีรถเก๋ง (รย.1) ตามซีซี + ส่วนลดอายุรถ 10%–50% และแจ้งเตือนตรวจ ตรอ.",
+    description:
+      "รองรับรถยนต์นั่งไม่เกิน 7 คนและรถจักรยานยนต์ คำนวณภาษีขั้นบันไดกรมขนส่งฯ พร้อมส่วนลดอายุรถ ค่า พ.ร.บ. โดยประมาณ และป้ายเตือนตรวจสภาพ ตรอ.",
+    category: "docs-gov",
+    iconName: "FileBadge",
+    clientOnlyBadge: true,
+    keywords: ["ภาษีรถยนต์", "ต่อภาษีรถ", "พ.ร.บ.", "ตรอ.", "ซีซี", "กรมการขนส่งทางบก"],
+    highlights: ["สูตรขั้นบันไดกรมขนส่งฯ", "หักส่วนลดอายุรถอัตโนมัติ", "เตือนตรวจสภาพ ตรอ."],
+  },
+  {
+    id: "ac-btu",
+    slug: "ac-btu",
+    href: "/tools/ac-btu",
+    name: "คำนวณขนาดแอร์ (BTU)",
+    shortName: "คำนวณขนาดแอร์ BTU",
+    tagline: "คำนวณขนาดแอร์ที่เหมาะกับพื้นที่ห้อง ความสูงฝ้า ทิศแดด และจำนวนคน",
+    description:
+      "กรอกกว้าง×ยาว×สูงของห้อง เลือกประเภทห้อง/ทิศรับแดด และจำนวนคนในห้อง ระบบจะแนะนำขนาด BTU มาตรฐานที่ประหยัดไฟที่สุด",
+    category: "finance-life",
+    iconName: "Wind",
+    clientOnlyBadge: true,
+    keywords: ["แอร์", "BTU", "ขนาดแอร์", "เครื่องปรับอากาศ", "ประหยัดไฟ"],
+    highlights: ["ปรับตามความสูงฝ้า & แดด", "บวกจำนวนคนในห้อง", "แนะนำขนาด BTU มาตรฐาน"],
+  },
+  {
+    id: "thai-land-unit",
+    slug: "thai-land-unit",
+    href: "/tools/thai-land-unit",
+    name: "แปลงหน่วยที่ดินไทย (ไร่–งาน–ตร.วา)",
+    shortName: "แปลงหน่วยที่ดินไทย",
+    tagline: "แปลงไร่–งาน–ตร.วา ⇄ ตร.ม. เอเคอร์ เฮกตาร์ พร้อมคำนวณราคาที่ดินและค่าโอน 2%",
+    description:
+      "มาตรฐานที่ดินไทย 1 ไร่ = 4 งาน = 400 ตร.วา = 1,600 ตร.ม. แปลงได้ทั้งสองทิศทาง พร้อมประเมินมูลค่าที่ดินและค่าธรรมเนียมโอนเบื้องต้น",
+    category: "finance-life",
+    iconName: "Map",
+    clientOnlyBadge: true,
+    keywords: ["ไร่", "งาน", "ตารางวา", "ตารางเมตร", "ที่ดิน", "ค่าโอนที่ดิน"],
+    highlights: ["แปลง 2 ทิศทางแม่นยำ", "เทียบเอเคอร์ & เฮกตาร์", "ประเมินราคา & ค่าโอน 2%"],
+  },
+  {
+    id: "thai-date-calc",
+    slug: "thai-date-calc",
+    href: "/tools/thai-date-calc",
+    name: "คำนวณอายุ พ.ศ. & นับวันทำงาน",
+    shortName: "คำนวณอายุ & วันทำงาน",
+    tagline: "คำนวณอายุเป๊ะเป็นปี–เดือน–วัน แปลง พ.ศ.↔ค.ศ. และนับวันทำการไม่รวมเสาร์-อาทิตย์",
+    description:
+      "หาอายุที่แท้จริงเป็นปี เดือน วัน และจำนวนวันทั้งหมด พร้อมแท็บนับจำนวนวันทำงานระหว่างสองวันที่โดยหักวันเสาร์-อาทิตย์อัตโนมัติ",
+    category: "work-study",
+    iconName: "Clock",
+    clientOnlyBadge: true,
+    keywords: ["คำนวณอายุ", "พ.ศ.", "ค.ศ.", "นับวันทำงาน", "working days", "ปฏิทิน"],
+    highlights: ["อายุเป๊ะ ปี/เดือน/วัน", "แปลง พ.ศ. ⇄ ค.ศ.", "นับวันทำงานหัก ส.-อา."],
+  },
+  {
+    id: "packing-checklist",
+    slug: "packing-checklist",
+    href: "/tools/packing-checklist",
+    name: "เช็กลิสต์จัดกระเป๋า & กฎพาวเวอร์แบงก์",
+    shortName: "จัดกระเป๋า & พาวเวอร์แบงก์",
+    tagline: "เช็กลิสต์จัดกระเป๋า 4 สไตล์ทริป + คำนวณความจุพาวเวอร์แบงก์ (Wh) ขึ้นเครื่อง",
+    description:
+      "เช็กลิสต์จัดกระเป๋าบันทึกในเครื่องอัตโนมัติ คู่กับตัวคำนวณ mAh → Wh ตรวจเช็กกฎการบิน IATA (≤100 Wh / 100–160 Wh / ห้ามนำขึ้นเครื่อง)",
+    category: "rights-consumer",
+    iconName: "Luggage",
+    clientOnlyBadge: true,
+    keywords: ["จัดกระเป๋า", "พาวเวอร์แบงก์", "Wh", "mAh", "ขึ้นเครื่อง", "ท่องเที่ยว", "IATA"],
+    highlights: ["เช็กลิสต์ 4 ประเภททริป", "คำนวณ mAh → Wh", "ตรวจกฎการบิน IATA"],
   },
 ];
 

@@ -28,6 +28,12 @@ import {
   Languages,
   Ruler,
   KeyRound,
+  Fuel,
+  FileBadge,
+  Wind,
+  Map,
+  Clock,
+  Luggage,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -63,6 +69,12 @@ const ICON_COMPONENTS: Record<
   Languages,
   Ruler,
   KeyRound,
+  Fuel,
+  FileBadge,
+  Wind,
+  Map,
+  Clock,
+  Luggage,
 };
 
 interface ToolIconProps {
