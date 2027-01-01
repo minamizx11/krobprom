@@ -10,76 +10,11 @@ import {
   CalendarPlus,
 } from "lucide-react";
 import { LEAVE_PLANS_2027, type LeavePlan } from "@/data/leavePlans";
+import { buildLeaveIcsContent } from "@/lib/icsGenerator";
 import { ToolShell } from "@/components/ToolShell";
 import { useToast } from "@/components/Toast";
 
 type QuarterFilter = "ALL" | "Q1" | "Q2" | "Q3" | "Q4";
-
-function toIcsDate(dateStr: string): string {
-  return dateStr.replace(/-/g, "");
-}
-
-function addOneDayIcs(dateStr: string): string {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + 1));
-  const yy = dt.getUTCFullYear();
-  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(dt.getUTCDate()).padStart(2, "0");
-  return `${yy}${mm}${dd}`;
-}
-
-function escapeIcsText(text: string): string {
-  return text
-    .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,")
-    .replace(/\n/g, "\\n");
-}
-
-function generateIcsContent(plans: LeavePlan[]): string {
-  const nowStamp =
-    new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-
-  const lines: string[] = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//KrobProm//Smart Thai Leave Planner//TH",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    "X-WR-CALNAME:KrobProm แผนลาหยุดยาว 2570",
-  ];
-
-  plans.forEach((plan) => {
-    // 1. Main long-weekend block event
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${plan.id}-trip@krobprom.local`,
-      `DTSTAMP:${nowStamp}`,
-      `DTSTART;VALUE=DATE:${toIcsDate(plan.startDate)}`,
-      `DTEND;VALUE=DATE:${addOneDayIcs(plan.endDate)}`,
-      `SUMMARY:${escapeIcsText(`[หยุดยาว ${plan.totalDaysOff} วัน] ${plan.title}`)}`,
-      `DESCRIPTION:${escapeIcsText(`${plan.holidayName} | ${plan.leaveDatesLabel} | ${plan.note}`)}`,
-      "END:VEVENT"
-    );
-
-    // 2. Specific leave day reminder events
-    plan.leaveDates.forEach((ld, idx) => {
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:${plan.id}-leave-${idx}@krobprom.local`,
-        `DTSTAMP:${nowStamp}`,
-        `DTSTART;VALUE=DATE:${toIcsDate(ld)}`,
-        `DTEND;VALUE=DATE:${addOneDayIcs(ld)}`,
-        `SUMMARY:${escapeIcsText(`[วันลาพักร้อน] ${plan.title}`)}`,
-        `DESCRIPTION:${escapeIcsText(`แนะนำยื่นใบลาล่วงหน้าสำหรับช่วง ${plan.dateRangeLabel}`)}`,
-        "END:VEVENT"
-      );
-    });
-  });
-
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
-}
 
 function downloadIcsFile(content: string, filename: string) {
   const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
@@ -158,7 +93,7 @@ export function LeavePlannerClient() {
   };
 
   const handleDownloadSingle = (plan: LeavePlan) => {
-    const ics = generateIcsContent([plan]);
+    const ics = buildLeaveIcsContent([plan]);
     downloadIcsFile(ics, `krobprom-${plan.id}.ics`);
     showToast(`ดาวน์โหลดไฟล์ปฏิทิน "${plan.title}" (.ics) แล้ว`, "success");
   };
@@ -168,7 +103,7 @@ export function LeavePlannerClient() {
       showToast("กรุณาเลือกแผนวันลาอย่างน้อย 1 ช่วงก่อนดาวน์โหลด", "warning");
       return;
     }
-    const ics = generateIcsContent(selectedPlans);
+    const ics = buildLeaveIcsContent(selectedPlans);
     downloadIcsFile(ics, `krobprom-leave-plan-2570.ics`);
     showToast(
       `ดาวน์โหลดไฟล์ปฏิทินรวม ${selectedPlans.length} ช่วง (.ics) เรียบร้อยแล้ว`,
