@@ -27,7 +27,7 @@ export function ToolShell({
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       {/* Breadcrumb */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors"
@@ -49,7 +49,7 @@ export function ToolShell({
       </div>
 
       {/* Header */}
-      <div className="mb-6 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-7 shadow-xs">
+      <div className="no-print mb-6 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-7 shadow-xs">
         <span className="inline-block rounded-full bg-[#F0FDFA] border border-[#99F6E4] px-3 py-0.5 text-xs font-semibold text-[#0F766E]">
           {categoryLabel}
         </span>

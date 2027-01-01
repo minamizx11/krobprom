@@ -6,6 +6,11 @@ import { Footer } from "@/components/Footer";
 import { PrivacyModal, PrivacyModalProvider } from "@/components/PrivacyModal";
 import { ToastProvider } from "@/components/Toast";
 import { PwaRegister } from "@/components/PwaRegister";
+import {
+  CommandPalette,
+  CommandPaletteProvider,
+} from "@/components/CommandPalette";
+import { TOOLS } from "@/data/tools";
 
 const ibmPlexSansThai = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
@@ -38,8 +43,7 @@ export const metadata: Metadata = {
       "KrobProm (ครบพร้อม) — ชุดเครื่องมือเอกสาร ราชการ และสิทธิคนไทยแบบ Client-side 100%",
     template: "%s | KrobProm (ครบพร้อม)",
   },
-  description:
-    "รวม 10 เครื่องมือฟรีเพื่อคนไทย ขีดคร่อมสำเนาบัตรประชาชน จัดรูปติดบัตร 4×6 นิ้ว รวมและย่อ PDF เช็กลิสต์ติดต่อราชการ เช็กสิทธิประกันสังคม ตรวจสัญญาเช่าหอพัก คำนวณค่าไฟ TOU วางแผนวันลา หารบิลสร้าง QR พร้อมเพย์ และเช็กก่อนโอน ประมวลผลในเบราว์เซอร์ 100% ไม่อัปโหลดไฟล์",
+  description: `รวม ${TOOLS.length} เครื่องมือฟรีเพื่อคนไทย ขีดคร่อมสำเนาบัตร จัดรูปติดบัตร เซ็นชื่อลง PDF รวม/แยก/ย่อ PDF แปลงย่อรูป ลบพิกัด GPS สร้าง QR Code เช็กลิสต์ราชการ เช็กสิทธิ ตรวจสัญญาหอพัก ค่าไฟ TOU และหารบิลพร้อมเพย์ ประมวลผลในเบราว์เซอร์ 100% ไม่อัปโหลดไฟล์`,
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -84,13 +88,16 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#1E293B]">
         <PrivacyModalProvider>
-          <ToastProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <PrivacyModal />
-            <PwaRegister />
-          </ToastProvider>
+          <CommandPaletteProvider>
+            <ToastProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+              <PrivacyModal />
+              <CommandPalette />
+              <PwaRegister />
+            </ToastProvider>
+          </CommandPaletteProvider>
         </PrivacyModalProvider>
       </body>
     </html>

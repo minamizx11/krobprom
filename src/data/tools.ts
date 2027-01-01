@@ -1,7 +1,9 @@
 export type ToolCategory =
   | "docs-gov"
   | "rights-consumer"
-  | "finance-life";
+  | "finance-life"
+  | "media-files"
+  | "work-study";
 
 export interface ToolCategoryMeta {
   id: ToolCategory;
@@ -29,7 +31,13 @@ export interface ToolItem {
     | "SearchCheck"
     | "UserSquare2"
     | "FileDown"
-    | "QrCode";
+    | "QrCode"
+    | "PenTool"
+    | "Files"
+    | "FileSignature"
+    | "ImageDown"
+    | "MapPinOff"
+    | "ScanQrCode";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -52,7 +60,19 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     id: "finance-life",
     label: "การเงิน & วางแผนชีวิต",
     shortLabel: "การเงิน & วางแผน",
-    description: "คำนวณค่าไฟเทียบมิเตอร์ TOU และวางแผนวันลาหยุดยาวให้คุ้มที่สุด",
+    description: "คำนวณค่าไฟเทียบมิเตอร์ TOU วางแผนวันลาหยุดยาว และหารบิลพร้อมเพย์",
+  },
+  {
+    id: "media-files",
+    label: "รูปภาพ & ไฟล์",
+    shortLabel: "รูปภาพ & ไฟล์",
+    description: "จัดการไฟล์ PDF แปลง/ย่อรูปหลายใบ ล้างพิกัด GPS และสร้าง QR Code",
+  },
+  {
+    id: "work-study",
+    label: "ทำงาน & การเรียน",
+    shortLabel: "ทำงาน & การเรียน",
+    description: "เครื่องมือเสริมประสิทธิภาพการทำงานและการเรียน (ขยายเพิ่มในเฟสถัดไป)",
   },
 ];
 
@@ -286,6 +306,96 @@ export const TOOLS: ToolItem[] = [
       "VAT",
     ],
     highlights: ["หารเท่ากัน / ตามรายการ", "สร้าง QR มาตรฐาน ธปท.", "ดาวน์โหลดการ์ดส่ง LINE"],
+  },
+  {
+    id: "pdf-sign",
+    slug: "pdf-sign",
+    href: "/tools/pdf-sign",
+    name: "เซ็นชื่อลง PDF",
+    shortName: "เซ็นชื่อลง PDF",
+    tagline: "วาดลายเซ็นหรืออัปโหลดลายเซ็น PNG ประทับลงหน้า PDF ในเครื่อง 100%",
+    description:
+      "อัปโหลดไฟล์ PDF พรีวิวหน้าที่ต้องการ วาดลายเซ็นด้วยเมาส์/นิ้วหรือใช้รูปลายเซ็น PNG ปรับตำแหน่งและขนาดแล้วประทับลง PDF ดาวน์โหลดทันที",
+    category: "docs-gov",
+    iconName: "PenTool",
+    clientOnlyBadge: true,
+    keywords: ["เซ็นชื่อ", "ลายเซ็น", "PDF", "เซ็นเอกสาร", "e-signature", "sign"],
+    highlights: ["วาดลายเซ็นหรือใช้ PNG", "เลื่อนตำแหน่งทับหน้าจริง", "ไม่อัปโหลดไฟล์ 100%"],
+  },
+  {
+    id: "pdf-merge-split",
+    slug: "pdf-merge-split",
+    href: "/tools/pdf-merge-split",
+    name: "รวม & แยกหน้า PDF",
+    shortName: "รวม & แยก PDF",
+    tagline: "รวมหลายไฟล์ PDF เป็นฉบับเดียว หรือดึงเฉพาะช่วงหน้าที่ต้องการ",
+    description:
+      "รองรับรวมสูงสุด 20 ไฟล์จัดเรียงลำดับได้ และโหมดแยกหน้าตามช่วง เช่น 1-3, 5, 7-8 ประมวลผลด้วย pdf-lib ในเบราว์เซอร์ 100%",
+    category: "media-files",
+    iconName: "Files",
+    clientOnlyBadge: true,
+    keywords: ["รวม PDF", "แยกหน้า PDF", "merge pdf", "split pdf", "ตัดหน้า PDF"],
+    highlights: ["รวมได้สูงสุด 20 ไฟล์", "เลือกช่วงหน้าได้อิสระ", "ประมวลผล Offline 100%"],
+  },
+  {
+    id: "doc-templates",
+    slug: "doc-templates",
+    href: "/tools/doc-templates",
+    name: "สร้างใบมอบอำนาจ / ใบลาสำเร็จรูป",
+    shortName: "แบบฟอร์มเอกสารไทย",
+    tagline: "กรอกฟอร์มแล้วพิมพ์ A4 หรือบันทึก PDF ทันที (มอบอำนาจ / ใบลา / ลาออก)",
+    description:
+      "3 เทมเพลตมาตรฐานภาษาไทยพร้อมวันที่ พ.ศ. อัตโนมัติ พรีวิวหน้ากระดาษ A4 สะอาดตา รองรับสั่งพิมพ์/บันทึกเป็น PDF และคัดลอกข้อความ",
+    category: "docs-gov",
+    iconName: "FileSignature",
+    clientOnlyBadge: true,
+    keywords: ["ใบมอบอำนาจ", "ใบลาป่วย", "ใบลากิจ", "หนังสือลาออก", "แบบฟอร์ม", "A4"],
+    highlights: ["3 เทมเพลตภาษาไทย", "พิมพ์ A4 สะอาดตา", "คัดลอกข้อความได้ทันที"],
+  },
+  {
+    id: "image-converter",
+    slug: "image-converter",
+    href: "/tools/image-converter",
+    name: "แปลงไฟล์ & ย่อขนาดรูปหลายใบ",
+    shortName: "แปลง & ย่อรูป",
+    tagline: "แปลง JPG / WebP / PNG และย่อความกว้างพร้อมกันสูงสุด 20 รูปในเครื่อง",
+    description:
+      "เลือกฟอร์แมตปลายทาง ปรับคุณภาพ 50%–95% และจำกัดความกว้างสูงสุด พร้อมเทียบขนาดเดิม vs ใหม่เป็น % รายรูป",
+    category: "media-files",
+    iconName: "ImageDown",
+    clientOnlyBadge: true,
+    keywords: ["แปลงรูป", "ย่อรูป", "WebP", "JPG", "PNG", "ลดขนาดรูป", "resize"],
+    highlights: ["ทำพร้อมกันสูงสุด 20 รูป", "แปลง JPG/WebP/PNG", "เทียบขนาดเดิม vs ใหม่"],
+  },
+  {
+    id: "exif-stripper",
+    slug: "exif-stripper",
+    href: "/tools/exif-stripper",
+    name: "ตรวจ & ลบพิกัด GPS (EXIF) ออกจากรูป",
+    shortName: "ลบพิกัด GPS รูปภาพ",
+    tagline: "ตรวจหา EXIF/พิกัด GPS ที่แฝงในภาพถ่ายและล้างออก 100% ก่อนแชร์",
+    description:
+      "สแกนหาข้อมูล APP1 EXIF และ GPS Tag ในไฟล์ภาพแบบ Offline แล้วสร้างภาพใหม่ผ่าน Canvas เพื่อล้าง Metadata ทั้งหมดอย่างปลอดภัย",
+    category: "media-files",
+    iconName: "MapPinOff",
+    clientOnlyBadge: true,
+    keywords: ["EXIF", "GPS", "ลบพิกัด", "Metadata", "ความเป็นส่วนตัว", "รูปถ่าย"],
+    highlights: ["ตรวจ GPS Tag อัตโนมัติ", "ล้าง Metadata 100%", "Zero Upload ในเครื่อง"],
+  },
+  {
+    id: "qr-studio",
+    slug: "qr-studio",
+    href: "/tools/qr-studio",
+    name: "สร้าง QR Code อเนกประสงค์",
+    shortName: "สร้าง QR Code",
+    tagline: "สร้าง QR สำหรับลิงก์ Wi-Fi เบอร์โทร/SMS และข้อความ ส่งออก PNG / SVG",
+    description:
+      "ปรับสี QR สีพื้นหลัง และความละเอียด 300/512/1024 px พร้อมรองรับ Wi-Fi (WPA/WEP/None) และดาวน์โหลดได้ทั้งไฟล์ PNG และ SVG",
+    category: "media-files",
+    iconName: "ScanQrCode",
+    clientOnlyBadge: true,
+    keywords: ["QR Code", "Wi-Fi QR", "URL QR", "สร้างคิวอาร์โค้ด", "SVG", "PNG"],
+    highlights: ["ครบ 4 โหมดรวม Wi-Fi", "ส่งออกทั้ง PNG & SVG", "ปรับสีและขนาดได้"],
   },
 ];
 

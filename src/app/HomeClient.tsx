@@ -5,15 +5,6 @@ import Link from "next/link";
 import {
   Search,
   ShieldCheck,
-  FileCheck2,
-  ClipboardCheck,
-  Building2,
-  Zap,
-  CalendarDays,
-  SearchCheck,
-  UserSquare2,
-  FileDown,
-  QrCode,
   ArrowRight,
   Lock,
   Sparkles,
@@ -24,22 +15,9 @@ import {
   TOOL_CATEGORIES,
   getCategoryLabel,
   type ToolCategory,
-  type ToolItem,
 } from "@/data/tools";
 import { usePrivacyModal } from "@/components/PrivacyModal";
-
-const ICON_MAP: Record<ToolItem["iconName"], React.ComponentType<{ className?: string }>> = {
-  FileCheck2,
-  ClipboardCheck,
-  ShieldCheck,
-  Building2,
-  Zap,
-  CalendarDays,
-  SearchCheck,
-  UserSquare2,
-  FileDown,
-  QrCode,
-};
+import { ToolIcon } from "@/components/ToolIcon";
 
 export function HomeClient() {
   const { openModal } = usePrivacyModal();
@@ -189,18 +167,16 @@ export function HomeClient() {
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTools.map((tool) => {
-              const Icon = ICON_MAP[tool.iconName];
-              return (
-                <Link
-                  key={tool.id}
-                  href={tool.href}
-                  className="group flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#99F6E4] hover:shadow-md"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
-                      <Icon className="h-6 w-6" />
-                    </div>
+            {filteredTools.map((tool) => (
+              <Link
+                key={tool.id}
+                href={tool.href}
+                className="group flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#99F6E4] hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
+                    <ToolIcon name={tool.iconName} className="h-6 w-6" />
+                  </div>
                     <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-slate-600">
                       {getCategoryLabel(tool.category)}
                     </span>
@@ -232,9 +208,8 @@ export function HomeClient() {
                     <span>เปิดใช้งานเครื่องมือ</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>
-                </Link>
-              );
-            })}
+              </Link>
+            ))}
           </div>
         )}
       </section>
