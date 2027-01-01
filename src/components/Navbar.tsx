@@ -47,7 +47,7 @@ export function Navbar() {
   }, [dropdownOpen]);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b border-white/60 dark:border-slate-800/80 bg-white/75 dark:bg-[#0B1120]/75 backdrop-blur-xl backdrop-saturate-[1.8] shadow-[0_4px_24px_-12px_rgba(15,23,42,0.12)]">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         {/* Brand */}
         <Link
@@ -58,8 +58,8 @@ export function Navbar() {
             setDropdownOpen(false);
           }}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F766E] text-white shadow-xs group-hover:bg-[#115E59] transition-colors">
-            <Compass className="h-5 w-5" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F766E] to-[#115E59] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_12px_rgba(15,118,110,0.3)] group-hover:scale-105 transition-transform">
+            <Compass className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div className="leading-tight">
             <span className="block text-base font-bold tracking-tight text-[#1E293B]">
