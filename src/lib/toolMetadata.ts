@@ -16,6 +16,8 @@ export function createToolMetadata(
   return {
     title,
     description,
+    keywords: tool?.keywords,
+    alternates: tool ? { canonical: tool.href } : undefined,
     openGraph: {
       title: `${title} | KrobProm (ครบพร้อม)`,
       description,

@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { TOOLS } from "@/data/tools";
+import {
+  buildToolJsonLd,
+  getRelatedTools,
+  getToolByPathname,
+  getToolFaqs,
+} from "../toolSeo";
+
+describe("toolSeo helpers", () => {
+  it("resolves tool by pathname with or without trailing slash", () => {
+    const watermark = getToolByPathname("/tools/watermark");
+    expect(watermark?.slug).toBe("watermark");
+
+    const watermarkSlash = getToolByPathname("/tools/watermark/");
+    expect(watermarkSlash?.slug).toBe("watermark");
+
+    expect(getToolByPathname("/tools/non-existent")).toBeUndefined();
+    expect(getToolByPathname(null)).toBeUndefined();
+  });
+
+  it("returns 6 deterministic related tools excluding self for every tool", () => {
+    for (const tool of TOOLS) {
+      const relatedA = getRelatedTools(tool, 6);
+      const relatedB = getRelatedTools(tool, 6);
+
+      expect(relatedA).toHaveLength(6);
+      expect(relatedA.map((t) => t.id)).toEqual(relatedB.map((t) => t.id));
+      expect(relatedA.some((t) => t.id === tool.id)).toBe(false);
+      // All returned tools should be unique
+      expect(new Set(relatedA.map((t) => t.id)).size).toBe(6);
+      // At least 1 related tool should share the same category
+      expect(relatedA.some((t) => t.category === tool.category)).toBe(true);
+    }
+  });
+
+  it("produces at least 4 non-empty Thai FAQs for all 100 tools", () => {
+    for (const tool of TOOLS) {
+      const faqs = getToolFaqs(tool);
+      expect(faqs.length).toBeGreaterThanOrEqual(4);
+      for (const faq of faqs) {
+        expect(faq.question.trim().length).toBeGreaterThan(5);
+        expect(faq.answer.trim().length).toBeGreaterThan(20);
+      }
+    }
+  });
+
+  it("includes custom flagship FAQ for watermark tool", () => {
+    const watermark = TOOLS.find((t) => t.slug === "watermark")!;
+    const faqs = getToolFaqs(watermark);
+    expect(faqs[0].question).toContain("PDPA");
+  });
+
+  it("builds valid Schema.org JSON-LD graph with WebApplication, BreadcrumbList, and FAQPage", () => {
+    const tool = TOOLS[0];
+    const faqs = getToolFaqs(tool);
+    const jsonLd = buildToolJsonLd(tool, faqs, "https://example.com/");
+
+    expect(jsonLd["@context"]).toBe("https://schema.org");
+    expect(jsonLd["@graph"]).toHaveLength(3);
+
+    const types = jsonLd["@graph"].map((node) => node["@type"]);
+    expect(types).toEqual(["WebApplication", "BreadcrumbList", "FAQPage"]);
+
+    const webApp = jsonLd["@graph"][0] as { url: string; inLanguage: string };
+    expect(webApp.url).toBe(`https://example.com${tool.href}`);
+    expect(webApp.inLanguage).toBe("th");
+
+    const faqPage = jsonLd["@graph"][2] as { mainEntity: unknown[] };
+    expect(faqPage.mainEntity).toHaveLength(faqs.length);
+  });
+});
