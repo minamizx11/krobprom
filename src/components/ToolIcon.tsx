@@ -50,6 +50,15 @@ import {
   FileImage,
   Pipette,
   AppWindow,
+  CreditCard,
+  RefreshCw,
+  Sunset,
+  TrendingUp,
+  LineChart,
+  CalendarClock,
+  Coins,
+  Globe,
+  PieChart,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -107,6 +116,15 @@ const ICON_COMPONENTS: Record<
   FileImage,
   Pipette,
   AppWindow,
+  CreditCard,
+  RefreshCw,
+  Sunset,
+  TrendingUp,
+  LineChart,
+  CalendarClock,
+  Coins,
+  Globe,
+  PieChart,
 };
 
 interface ToolIconProps {

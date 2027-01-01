@@ -71,7 +71,16 @@ export interface ToolItem {
     | "RotateCw"
     | "FileImage"
     | "Pipette"
-    | "AppWindow";
+    | "AppWindow"
+    | "CreditCard"
+    | "RefreshCw"
+    | "Sunset"
+    | "TrendingUp"
+    | "LineChart"
+    | "CalendarClock"
+    | "Coins"
+    | "Globe"
+    | "PieChart";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -940,6 +949,156 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["Favicon", "App Icon", "PWA icon", "192x192", "512x512", "apple-touch-icon"],
     highlights: ["ครบ 5 ขนาดมาตรฐานเว็บ", "ปรับมุมมน/วงกลมได้", "มีโค้ด <link> HTML พร้อมใช้"],
+  },
+  {
+    id: "credit-card-payoff",
+    slug: "credit-card-payoff",
+    href: "/tools/credit-card-payoff",
+    name: "วางแผนปิดหนี้บัตรเครดิต",
+    shortName: "ปิดหนี้บัตรเครดิต",
+    tagline: "เทียบแผนจ่ายขั้นต่ำ vs จ่ายเพิ่มต่อเดือน ดูจำนวนเดือนและดอกเบี้ยที่ประหยัดได้",
+    description:
+      "คำนวณระยะเวลาปิดหนี้บัตรเครดิต (ดอกเบี้ยมาตรฐานไทย 16%/ปี) เทียบกับการจ่ายขั้นต่ำ 8% พร้อมแจ้งเตือนทันทีหากยอดจ่ายต่ำกว่าดอกเบี้ยรายเดือน",
+    category: "finance-life",
+    iconName: "CreditCard",
+    clientOnlyBadge: true,
+    keywords: ["บัตรเครดิต", "ปิดหนี้", "ดอกเบี้ย 16%", "จ่ายขั้นต่ำ", "วางแผนหนี้"],
+    highlights: ["เทียบจ่ายขั้นต่ำ vs จ่ายเพิ่ม", "เตือนหากจ่ายต่ำกว่าดอกเบี้ย", "ดูยอดดอกเบี้ยที่ประหยัดได้"],
+  },
+  {
+    id: "refinance-calc",
+    slug: "refinance-calc",
+    href: "/tools/refinance-calc",
+    name: "คำนวณความคุ้มค่ารีไฟแนนซ์บ้าน",
+    shortName: "รีไฟแนนซ์บ้าน",
+    tagline: "เทียบดอกเบี้ยเดิม vs ใหม่ หักค่าจดจำนอง 1% และค่าประเมิน ดูจุดคุ้มทุนกี่เดือน",
+    description:
+      "คำนวณค่างวดบ้านใหม่ ดอกเบี้ยที่ประหยัดได้ในช่วง 3 ปีแรกและตลอดสัญญา หักค่าใช้จ่ายวันโอน (จดจำนอง ค่าประเมิน อากร) พร้อมหาเดือนที่คุ้มทุน",
+    category: "finance-life",
+    iconName: "RefreshCw",
+    clientOnlyBadge: true,
+    keywords: ["รีไฟแนนซ์", "refinance", "สินเชื่อบ้าน", "จดจำนอง 1%", "จุดคุ้มทุน", "ลดดอกเบี้ย"],
+    highlights: ["เทียบประหยัดดอกเบี้ย 3 ปีแรก", "หักค่าจดจำนอง & ประเมิน", "คำนวณจุดคุ้มทุนเป็นเดือน"],
+  },
+  {
+    id: "retirement-calc",
+    slug: "retirement-calc",
+    href: "/tools/retirement-calc",
+    name: "วางแผนเงินเกษียณ (ปรับเงินเฟ้อ)",
+    shortName: "วางแผนเงินเกษียณ",
+    tagline: "คำนวณค่าใช้จ่ายวันเกษียณหลังปรับเงินเฟ้อ เงินก้อนเป้าหมาย และยอดออมต่อเดือน",
+    description:
+      "ประเมินค่าครองชีพในอนาคตด้วยอัตราเงินเฟ้อ คำนวณเงินก้อนที่ต้องมี ณ วันเกษียณ หักเงินออมที่มีอยู่แล้ว และหายอดออมเพิ่มต่อเดือน",
+    category: "finance-life",
+    iconName: "Sunset",
+    clientOnlyBadge: true,
+    keywords: ["เกษียณ", "เงินเฟ้อ", "วางแผนเกษียณ", "เงินก้อน", "ออมเงิน"],
+    highlights: ["ปรับค่าใช้จ่ายตามเงินเฟ้อ", "คำนวณเงินก้อนวันเกษียณ", "หายอดออมเพิ่มรายเดือน"],
+  },
+  {
+    id: "dividend-calc",
+    slug: "dividend-calc",
+    href: "/tools/dividend-calc",
+    name: "คำนวณเงินปันผลหุ้น & เครดิตภาษี",
+    shortName: "ปันผลหุ้น & เครดิตภาษี",
+    tagline: "คำนวณปันผลรับสุทธิหลังหักภาษี 10%, Dividend Yield % และเครดิตภาษีเงินปันผล",
+    description:
+      "กรอกจำนวนหุ้น ต้นทุนเฉลี่ย และปันผลต่อหุ้น เพื่อดูเงินปันผลก่อน/หลังหัก ณ ที่จ่าย 10% อัตราปันผล (%) และประมาณการเครดิตภาษีตามอัตราภาษีนิติบุคคล",
+    category: "finance-life",
+    iconName: "TrendingUp",
+    clientOnlyBadge: true,
+    keywords: ["เงินปันผล", "หุ้น", "Dividend Yield", "เครดิตภาษี", "หัก ณ ที่จ่าย 10%"],
+    highlights: ["คำนวณปันผลสุทธิหลังหัก 10%", "แสดง Gross & Net Yield %", "ประมาณการเครดิตภาษี 20%"],
+  },
+  {
+    id: "dca-calc",
+    slug: "dca-calc",
+    href: "/tools/dca-calc",
+    name: "จำลองพอร์ตลงทุน DCA รายเดือน",
+    shortName: "จำลองลงทุน DCA",
+    tagline: "จำลองการลงทุนถัวเฉลี่ยรายเดือนทบต้น ดูสัดส่วนเงินต้น vs กำไร และตารางรายปี",
+    description:
+      "กรอกยอดลงทุนรายเดือน เงินตั้งต้น ผลตอบแทนคาดหวังต่อปี และระยะเวลา เพื่อดูมูลค่าพอร์ตสุดท้าย สัดส่วนกำไรทบต้น และตารางเติบโตแยกทีละปี",
+    category: "finance-life",
+    iconName: "LineChart",
+    clientOnlyBadge: true,
+    keywords: ["DCA", "ลงทุนรายเดือน", "ดอกเบี้ยทบต้น", "กองทุนรวม", "หุ้น", "พอร์ตลงทุน"],
+    highlights: ["คำนวณทบต้นรายเดือน", "แยกสัดส่วนเงินต้น vs กำไร", "ตารางมูลค่าพอร์ตรายปี"],
+  },
+  {
+    id: "installment-calc",
+    slug: "installment-calc",
+    href: "/tools/installment-calc",
+    name: "เทียบผ่อน 0% vs ผ่อนมีดอกเบี้ย",
+    shortName: "เทียบผ่อน 0% vs ดอกเบี้ย",
+    tagline: "เลือกงวด 3–24 เดือน กรอกดอกเบี้ยรายเดือน (Flat Rate) ดูส่วนต่างดอกเบี้ยทันที",
+    description:
+      "เปรียบเทียบค่างวดและยอดจ่ายรวมระหว่างผ่อน 0% กับผ่อนมีดอกเบี้ยรายเดือน (เช่น 0.74%/เดือน) พร้อมแสดงดอกเบี้ยรวมที่ต้องจ่ายเพิ่ม",
+    category: "finance-life",
+    iconName: "CalendarClock",
+    clientOnlyBadge: true,
+    keywords: ["ผ่อน 0%", "ผ่อนสินค้า", "ดอกเบี้ยรายเดือน", "Flat Rate", "ค่างวด"],
+    highlights: ["เลือกงวด 3/6/10/12/24 เดือน", "เทียบค่างวด 0% vs มีดอกเบี้ย", "แสดงส่วนต่างดอกเบี้ยรวม"],
+  },
+  {
+    id: "gold-calc",
+    slug: "gold-calc",
+    href: "/tools/gold-calc",
+    name: "คำนวณราคาทองคำไทย & ค่ากำเหน็จ",
+    shortName: "คำนวณราคาทองคำ",
+    tagline: "แปลงหน่วยบาท/สลึง/กรัม (15.244 / 15.16 กรัม) รวมค่ากำเหน็จ และจุดคุ้มทุนขายคืน",
+    description:
+      "คำนวณราคาซื้อทองคำแท่งและทองรูปพรรณตามมาตรฐานน้ำหนักไทย รวมค่ากำเหน็จ และคำนวณราคาทองที่ต้องขึ้นถึงจะคุ้มทุนเมื่อขายคืน",
+    category: "finance-life",
+    iconName: "Coins",
+    clientOnlyBadge: true,
+    keywords: ["ทองคำ", "ราคาทอง", "ค่ากำเหน็จ", "ทองรูปพรรณ", "ทองแท่ง", "สลึง", "กรัม"],
+    highlights: ["มาตรฐานน้ำหนักทองไทยเป๊ะ", "รวมค่ากำเหน็จอัตโนมัติ", "คำนวณราคาจุดคุ้มทุนขายคืน"],
+  },
+  {
+    id: "fx-fee-calc",
+    slug: "fx-fee-calc",
+    href: "/tools/fx-fee-calc",
+    name: "เทียบเรตรูดบัตรต่างประเทศ (FX Fee)",
+    shortName: "เทียบเรตรูดบัตร ตปท.",
+    tagline: "เทียบบัตรเครดิตทั่วไป (+2.5% FX Markup) กับ Travel Card (0%) สำหรับสกุลเงินยอดฮิต",
+    description:
+      "เลือกสกุลเงินยอดนิยม (JPY, USD, EUR, SGD, KRW, GBP) กรอกยอดใช้จ่ายและเรตกลาง เพื่อดูค่าความเสี่ยงอัตราแลกเปลี่ยนที่ประหยัดได้",
+    category: "finance-life",
+    iconName: "Globe",
+    clientOnlyBadge: true,
+    keywords: ["FX Fee", "รูดบัตรต่างประเทศ", "Travel Card", "ค่าความเสี่ยง 2.5%", "JPY", "USD"],
+    highlights: ["สกุลเงินยอดฮิต 6 สกุล", "เทียบ FX Markup 2.5% vs 0%", "แสดงยอดประหยัดเป็นบาท"],
+  },
+  {
+    id: "condo-fee-calc",
+    slug: "condo-fee-calc",
+    href: "/tools/condo-fee-calc",
+    name: "คำนวณค่าส่วนกลางคอนโด & Sinking Fund",
+    shortName: "ค่าส่วนกลางคอนโด",
+    tagline: "คำนวณค่าส่วนกลางรายเดือน/รายปี และกองทุนสำรอง (Sinking Fund) วันโอนกรรมสิทธิ์",
+    description:
+      "กรอกพื้นที่ห้อง (ตร.ม.) อัตราค่าส่วนกลางต่อ ตร.ม. จำนวนเดือนที่เก็บล่วงหน้า และค่า Sinking Fund เพื่อเตรียมงบวันโอนและรายจ่ายประจำปี",
+    category: "finance-life",
+    iconName: "Building2",
+    clientOnlyBadge: true,
+    keywords: ["ค่าส่วนกลาง", "คอนโด", "Sinking Fund", "กองทุนสำรอง", "วันโอนคอนโด"],
+    highlights: ["คำนวณรายเดือน & รายปี", "รวมค่า Sinking Fund ครั้งแรก", "สรุปยอดจ่ายวันโอนครบ"],
+  },
+  {
+    id: "budget-50-30-20",
+    slug: "budget-50-30-20",
+    href: "/tools/budget-50-30-20",
+    name: "จัดงบเงินเดือน 50/30/20",
+    shortName: "จัดงบเงินเดือน 50/30/20",
+    tagline: "แบ่งรายได้สุทธิเป็นก้อนจำเป็น ความสุข และออม/ลงทุน ปรับสัดส่วนเองได้ทันที",
+    description:
+      "วางแผนแบ่งเงินเดือนสุทธิตามสูตร 50/30/20 หรือปรับสัดส่วนเองตามไลฟ์สไตล์ พร้อมระบบตรวจผลรวม 100% และแถบสัดส่วนชัดเจน",
+    category: "finance-life",
+    iconName: "PieChart",
+    clientOnlyBadge: true,
+    keywords: ["50/30/20", "จัดงบเงินเดือน", "บริหารเงิน", "ออมเงิน", "วางแผนการเงิน"],
+    highlights: ["พรีเซ็ต 50/30/20 & สูตรออมหนัก", "ปรับสัดส่วนเอง + ตรวจครบ 100%", "แถบสัดส่วนอ่านง่าย"],
   },
 ];
 
