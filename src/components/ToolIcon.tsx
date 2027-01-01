@@ -89,6 +89,16 @@ import {
   Frame,
   Disc3,
   Globe2,
+  BookMarked,
+  Users,
+  BadgeCheck,
+  Receipt,
+  Droplets,
+  CalendarCheck2,
+  ArrowUpRight,
+  BarChart3,
+  FileText,
+  ClipboardList,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -185,6 +195,16 @@ const ICON_COMPONENTS: Record<
   Frame,
   Disc3,
   Globe2,
+  BookMarked,
+  Users,
+  BadgeCheck,
+  Receipt,
+  Droplets,
+  CalendarCheck2,
+  ArrowUpRight,
+  BarChart3,
+  FileText,
+  ClipboardList,
 };
 
 interface ToolIconProps {

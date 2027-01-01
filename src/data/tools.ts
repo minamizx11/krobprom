@@ -110,7 +110,17 @@ export interface ToolItem {
     | "Grid3x3"
     | "Frame"
     | "Disc3"
-    | "Globe2";
+    | "Globe2"
+    | "BookMarked"
+    | "Users"
+    | "BadgeCheck"
+    | "Receipt"
+    | "Droplets"
+    | "CalendarCheck2"
+    | "ArrowUpRight"
+    | "BarChart3"
+    | "FileText"
+    | "ClipboardList";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -1579,6 +1589,156 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["เทียบเวลา", "เวลาเกาหลี", "KST", "JST", "EST", "PST", "กดบัตรคอนเสิร์ต", "ปล่อย MV"],
     highlights: ["นาฬิกาสด 6 ไทม์โซนยอดฮิต", "แปลงเวลากดบัตร/ไลฟ์สดแม่นยำ", "บอกวันก่อนหน้า/วันถัดไปชัดเจน"],
+  },
+  {
+    id: "student-loan-calc",
+    slug: "student-loan-calc",
+    href: "/tools/student-loan-calc",
+    name: "คำนวณตารางผ่อนชำระหนี้ กยศ.",
+    shortName: "ตารางผ่อนหนี้ กยศ.",
+    tagline: "ตารางผ่อน กยศ. แผน 15 / 10 / 5 ปี พร้อมดอกเบี้ย 1% เฉลี่ยรายปี รายเดือน และรายวัน",
+    description:
+      "กรอกยอดหนี้ กยศ. และเลือกแผนผ่อนชำระมาตรฐาน 15 / 10 / 5 ปี แสดงตารางเงินต้นที่ต้องจ่ายแต่ละปี ดอกเบี้ย 1% ยอดเฉลี่ยต่อเดือนและต่อวันครบทุกปี",
+    category: "finance-life",
+    iconName: "BookMarked",
+    clientOnlyBadge: true,
+    keywords: ["กยศ.", "ผ่อน กยศ.", "ตารางผ่อน กยศ.", "หนี้การศึกษา", "ดอกเบี้ย 1%"],
+    highlights: ["ครบ 3 แผนผ่อน (15 / 10 / 5 ปี)", "คำนวณดอกเบี้ย 1% ตามเงินต้นคงเหลือ", "แสดงยอดเฉลี่ยรายเดือน & รายวัน"],
+  },
+  {
+    id: "yamane-sample-size",
+    slug: "yamane-sample-size",
+    href: "/tools/yamane-sample-size",
+    name: "คำนวณขนาดกลุ่มตัวอย่างวิจัย (Yamane & Cochran)",
+    shortName: "กลุ่มตัวอย่าง Yamane/Cochran",
+    tagline: "คำนวณขนาดกลุ่มตัวอย่างทั้งแบบทราบ/ไม่ทราบประชากร พร้อมเผื่ออัตราตอบกลับ %",
+    description:
+      "สลับสูตร Taro Yamane (ทราบจำนวนประชากร) และ Cochran (ไม่ทราบประชากร) เลือกระดับความเชื่อมั่น 90/95/99%, ค่าคลาดเคลื่อน e และปรับเผื่ออัตราตอบกลับอัตโนมัติ",
+    category: "work-study",
+    iconName: "Users",
+    clientOnlyBadge: true,
+    keywords: ["Taro Yamane", "Cochran", "กลุ่มตัวอย่าง", "วิจัย", "วิทยานิพนธ์", "sample size"],
+    highlights: ["ครบทั้งสูตร Yamane & Cochran", "เลือกความเชื่อมั่น 90/95/99%", "คำนวณเผื่ออัตราตอบกลับ %"],
+  },
+  {
+    id: "gov-pension-calc",
+    slug: "gov-pension-calc",
+    href: "/tools/gov-pension-calc",
+    name: "คำนวณบำเหน็จ–บำนาญข้าราชการ & กบข.",
+    shortName: "บำนาญข้าราชการ & กบข.",
+    tagline: "คำนวณบำนาญรายเดือน บำเหน็จก้อนเดียว บำเหน็จตกทอด 30 เท่า และเพดาน 70% ของ กบข.",
+    description:
+      "สลับโหมดสมาชิก กบข. (ฐานเฉลี่ย 60 เดือน เพดาน 70%) และบำนาญปกติ กรอกเงินเดือนและอายุราชการ แสดงบำนาญรายเดือน บำเหน็จ และบำเหน็จตกทอด 30 เท่า",
+    category: "docs-gov",
+    iconName: "BadgeCheck",
+    clientOnlyBadge: true,
+    keywords: ["บำนาญข้าราชการ", "กบข.", "บำเหน็จ", "บำเหน็จตกทอด 30 เท่า", "เกษียณราชการ"],
+    highlights: ["รองรับทั้งสมาชิก กบข. & บำนาญปกติ", "ตรวจเพดาน 70% อัตโนมัติ", "คำนวณบำเหน็จตกทอด 30 เท่า"],
+  },
+  {
+    id: "vat-calc",
+    slug: "vat-calc",
+    href: "/tools/vat-calc",
+    name: "คำนวณถอด VAT / บวก VAT 7%",
+    shortName: "ถอด / บวก VAT 7%",
+    tagline: "สลับโหมดบวก VAT 7% หรือถอด VAT ออกจากราคารวม แสดงฐานภาษีและภาษีมูลค่าเพิ่มทันที",
+    description:
+      "คำนวณราคาก่อน VAT, ภาษีมูลค่าเพิ่ม 7% และยอดรวมสุทธิได้อย่างรวดเร็วทั้งโหมดบวกเพิ่มและโหมดถอด VAT จากราคาหน้าบิล พร้อมปุ่มคัดลอกสรุป",
+    category: "finance-life",
+    iconName: "Receipt",
+    clientOnlyBadge: true,
+    keywords: ["VAT 7%", "ถอด VAT", "บวก VAT", "ภาษีมูลค่าเพิ่ม", "ใบกำกับภาษี"],
+    highlights: ["สลับบวก VAT / ถอด VAT ทันที", "ปรับอัตราภาษีได้อิสระ", "คัดลอกสรุปยอดคลิกเดียว"],
+  },
+  {
+    id: "water-bill-calc",
+    slug: "water-bill-calc",
+    href: "/tools/water-bill-calc",
+    name: "คำนวณค่าน้ำประปา (กปน. / กปภ.)",
+    shortName: "คำนวณค่าน้ำ กปน./กปภ.",
+    tagline: "ประมาณการค่าน้ำประปาที่อยู่อาศัยแบบอัตราก้าวหน้า กปน. / กปภ. + ค่าบริการ + VAT 7%",
+    description:
+      "กรอกจำนวนหน่วยน้ำที่ใช้ (ลบ.ม.) เลือกการประปานครหลวง (กปน.) หรือการประปาส่วนภูมิภาค (กปภ.) คำนวณค่าน้ำขั้นบันได ค่าบริการ และ VAT 7%",
+    category: "finance-life",
+    iconName: "Droplets",
+    clientOnlyBadge: true,
+    keywords: ["ค่าน้ำประปา", "กปน.", "กปภ.", "MWA", "PWA", "คำนวณค่าน้ำ"],
+    highlights: ["รองรับทั้ง กปน. (กทม.) & กปภ. (ตจว.)", "คำนวณขั้นบันไดจริง + ค่าบริการ", "รวม VAT 7% ชัดเจน"],
+  },
+  {
+    id: "probation-calc",
+    slug: "probation-calc",
+    href: "/tools/probation-calc",
+    name: "คำนวณวันผ่านโปร (119 / 120 วัน) & แจ้งลาออก",
+    shortName: "คำนวณวันผ่านโปร 119 วัน",
+    tagline: "กรอกวันเริ่มงาน ดูวันครบ 90 / 119 / 120 วัน วันครบ 1 ปี และวันแจ้งลาออกล่วงหน้า 30 วัน",
+    description:
+      "คำนวณวันสิ้นสุดทดลองงาน (90 / 119 / 120 วัน) วันครบรอบ 1 ปี และวันกำหนดแจ้งลาออกล่วงหน้า 30 วัน แสดงเป็นวันที่ พ.ศ. ชัดเจนแบบ UTC-safe",
+    category: "work-study",
+    iconName: "CalendarCheck2",
+    clientOnlyBadge: true,
+    keywords: ["ผ่านโปร", "ทดลองงาน", "119 วัน", "120 วัน", "แจ้งลาออกล่วงหน้า", "HR"],
+    highlights: ["แสดงครบ 90 / 119 / 120 วัน", "แสดงวันครบรอบ 1 ปี (พ.ศ.)", "คำนวณวันแจ้งลาออกล่วงหน้า 30 วัน"],
+  },
+  {
+    id: "salary-raise-calc",
+    slug: "salary-raise-calc",
+    href: "/tools/salary-raise-calc",
+    name: "คำนวณปรับฐานเงินเดือน & เทียบข้อเสนองานใหม่",
+    shortName: "เทียบ Job Offer / เงินเดือน",
+    tagline: "เทียบแพ็กเกจรายได้รวมต่อปี (เงินเดือน + โบนัส + สวัสดิการ − ค่าเดินทาง) ดู % ที่คุ้มกว่า",
+    description:
+      "เปรียบเทียบงานปัจจุบันกับข้อเสนองานใหม่แบบครบทุกมิติ ทั้งเงินเดือน โบนัสกี่เดือน สวัสดิการ และค่าเดินทางรายเดือน เพื่อตัดสินใจย้ายงานอย่างมีข้อมูล",
+    category: "finance-life",
+    iconName: "ArrowUpRight",
+    clientOnlyBadge: true,
+    keywords: ["เทียบเงินเดือน", "ย้ายงาน", "Job Offer", "ปรับฐานเงินเดือน", "โบนัส"],
+    highlights: ["เทียบรายได้รวมสุทธิต่อปี", "หักค่าเดินทาง & บวกโบนัส/สวัสดิการ", "แสดงส่วนต่างเป็นบาทและ %"],
+  },
+  {
+    id: "likert-stats-calc",
+    slug: "likert-stats-calc",
+    href: "/tools/likert-stats-calc",
+    name: "คำนวณค่าเฉลี่ย S.D. & แปลผลแบบสอบถาม (Likert 5 ระดับ)",
+    shortName: "ค่าเฉลี่ย S.D. แบบสอบถาม",
+    tagline: "คำนวณ Mean, S.D. (Sample/Pop) และแปลผลความพึงพอใจ 5 ระดับมาตรฐานงานวิจัยไทย",
+    description:
+      "กรอกจำนวนผู้ตอบแต่ละระดับ 1–5 หรือวางชุดตัวเลขดิบ เพื่อคำนวณค่าเฉลี่ย ส่วนเบี่ยงเบนมาตรฐาน (S.D.) และแปลผลระดับความพึงพอใจ 5 ระดับทันที",
+    category: "work-study",
+    iconName: "BarChart3",
+    clientOnlyBadge: true,
+    keywords: ["Likert", "ค่าเฉลี่ย", "S.D.", "ส่วนเบี่ยงเบนมาตรฐาน", "แปลผลแบบสอบถาม", "วิจัย"],
+    highlights: ["รองรับกรอกความถี่ 1–5 & ตัวเลขดิบ", "คำนวณ Mean + S.D. Sample/Pop", "แปลผล 5 ระดับงานวิจัยไทยอัตโนมัติ"],
+  },
+  {
+    id: "resume-builder",
+    slug: "resume-builder",
+    href: "/tools/resume-builder",
+    name: "สร้างเรซูเม่สมัครงาน A4 (ATS-Friendly PDF)",
+    shortName: "สร้างเรซูเม่ A4 (PDF)",
+    tagline: "กรอกประวัติ การศึกษา ประสบการณ์ โครงงาน ทักษะ พรีวิว A4 สะอาดตา พิมพ์เป็น PDF ทันที",
+    description:
+      "สร้างเรซูเม่สไตล์ ATS-Friendly ที่ระบบคัดกรองอ่านง่าย บันทึกข้อมูลอัตโนมัติในเบราว์เซอร์ พรีวิวกระดาษ A4 จริง และกดพิมพ์/บันทึกเป็น PDF ได้เลย",
+    category: "work-study",
+    iconName: "FileText",
+    clientOnlyBadge: true,
+    keywords: ["เรซูเม่", "Resume", "CV", "สมัครงาน", "ATS", "PDF A4"],
+    highlights: ["โครงสร้าง ATS-Friendly อ่านง่าย", "บันทึกอัตโนมัติในเครื่อง", "พรีวิว A4 พิมพ์/บันทึก PDF ทันที"],
+  },
+  {
+    id: "meeting-minutes",
+    slug: "meeting-minutes",
+    href: "/tools/meeting-minutes",
+    name: "สร้างบันทึกการประชุม & Action Items",
+    shortName: "บันทึกการประชุม (MOM)",
+    tagline: "จดวาระ มติที่ประชุม และตาราง Action Items คัดลอกส่ง LINE/Email หรือพิมพ์ A4/PDF ได้เลย",
+    description:
+      "กรอกหัวข้อประชุม วันที่ พ.ศ. ผู้เข้าร่วม วาระ มติ และรายการ Action Items (งาน/ผู้รับผิดชอบ/กำหนดส่ง) พร้อมคัดลอกสรุปส่ง LINE หรือพิมพ์เอกสาร A4/PDF",
+    category: "work-study",
+    iconName: "ClipboardList",
+    clientOnlyBadge: true,
+    keywords: ["บันทึกการประชุม", "MOM", "Meeting Minutes", "Action Items", "สรุปประชุม"],
+    highlights: ["ตาราง Action Items ครบผู้รับผิดชอบ", "ปุ่มคัดลอกสรุปส่ง LINE / Email", "พรีวิว A4 พิมพ์เป็น PDF ได้"],
   },
 ];
 
