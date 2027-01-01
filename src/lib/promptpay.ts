@@ -13,6 +13,17 @@ export interface ParsedPromptPayTarget {
   formatted: string;
   emvSubTag?: "01" | "02";
   emvValue?: string;
+  errorReason?: "invalid-format" | "invalid-checksum";
+}
+
+export function isValidThaiNationalId(digits: string): boolean {
+  if (!/^\d{13}$/.test(digits)) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    sum += Number(digits[i]) * (13 - i);
+  }
+  const expectedCheckDigit = (11 - (sum % 11)) % 10;
+  return expectedCheckDigit === Number(digits[12]);
 }
 
 function formatTlv(tag: string, value: string): string {
@@ -61,6 +72,14 @@ export function parsePromptPayTarget(raw: string): ParsedPromptPayTarget {
   }
 
   if (digits.length === 13) {
+    if (!isValidThaiNationalId(digits)) {
+      return {
+        valid: false,
+        digits,
+        formatted: formatPromptPayDisplay(digits),
+        errorReason: "invalid-checksum",
+      };
+    }
     return {
       valid: true,
       type: "national-id",
@@ -75,6 +94,7 @@ export function parsePromptPayTarget(raw: string): ParsedPromptPayTarget {
     valid: false,
     digits,
     formatted: digits,
+    errorReason: "invalid-format",
   };
 }
 
@@ -88,7 +108,9 @@ export function generatePromptPayPayload(
   }
 
   const hasAmount =
-    typeof amount === "number" && Number.isFinite(amount) && amount > 0;
+    typeof amount === "number" &&
+    Number.isFinite(amount) &&
+    Math.round(amount * 100) > 0;
 
   const merchantAccountInfo =
     formatTlv("00", "A000000677010111") +

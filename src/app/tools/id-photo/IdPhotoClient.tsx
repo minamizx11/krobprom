@@ -44,7 +44,7 @@ const PHOTO_PRESETS: PhotoPreset[] = [
     cols: 4,
     rows: 3,
     cellW: 295,
-    cellH: 380,
+    cellH: 384,
     gapX: 36,
     gapY: 16,
   },
@@ -63,14 +63,14 @@ const PHOTO_PRESETS: PhotoPreset[] = [
   {
     id: "2inch",
     label: "2 นิ้ว",
-    sizeCmLabel: "4.0 × 5.2 ซม.",
+    sizeCmLabel: "4.0 × 5.0 ซม.",
     count: 6,
     cols: 3,
     rows: 2,
     cellW: 472,
-    cellH: 576,
+    cellH: 590,
     gapX: 48,
-    gapY: 18,
+    gapY: 8,
   },
   {
     id: "passport",
@@ -627,8 +627,11 @@ export function IdPhotoClient() {
               </div>
 
               {/* Crop marks switch */}
-              <label className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 cursor-pointer">
-                <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#1E293B]">
+              <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
+                <span
+                  id="crop-marks-label"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#1E293B]"
+                >
                   <Scissors className="h-4 w-4 text-[#0F766E]" />
                   แสดงเส้นประรอยตัดรอบรูป (Crop Marks)
                 </span>
@@ -636,6 +639,7 @@ export function IdPhotoClient() {
                   type="button"
                   role="switch"
                   aria-checked={showCropMarks}
+                  aria-labelledby="crop-marks-label"
                   onClick={() => setShowCropMarks((v) => !v)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                     showCropMarks ? "bg-[#0F766E]" : "bg-slate-300"
@@ -647,7 +651,7 @@ export function IdPhotoClient() {
                     }`}
                   />
                 </button>
-              </label>
+              </div>
             </div>
           </div>
         </div>

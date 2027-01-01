@@ -375,6 +375,8 @@ export function PdfPrepClient() {
     setShrunkResult(null);
     setShrinkProgress({ current: 0, total: 0 });
 
+    let destroyTask: (() => Promise<void>) | null = null;
+
     try {
       // Dynamic import strictly on client side to avoid SSR issues
       const pdfjs = await import("pdfjs-dist");
@@ -382,11 +384,13 @@ export function PdfPrepClient() {
 
       const fileBuffer = await pdfFile.arrayBuffer();
       const loadingTask = pdfjs.getDocument({ data: fileBuffer });
+      destroyTask = async () => {
+        await loadingTask.destroy();
+      };
       const srcPdf = await loadingTask.promise;
 
       const totalPages = srcPdf.numPages;
       if (totalPages > MAX_PDF_PAGES) {
-        await loadingTask.destroy();
         showToast(
           `ไฟล์นี้มี ${totalPages} หน้า เกินขีดจำกัดสูงสุด ${MAX_PDF_PAGES} หน้าต่อครั้งเพื่อป้องกันเบราว์เซอร์ค้าง`,
           "warning"
@@ -440,9 +444,9 @@ export function PdfPrepClient() {
         });
 
         page.cleanup();
+        canvas.width = 0;
+        canvas.height = 0;
       }
-
-      await loadingTask.destroy();
 
       const outBytes = await outPdf.save();
       const outBuffer = outBytes.buffer.slice(
@@ -468,6 +472,13 @@ export function PdfPrepClient() {
         "warning"
       );
     } finally {
+      if (destroyTask) {
+        try {
+          await destroyTask();
+        } catch {
+          // Ignore worker cleanup error so primary error is preserved
+        }
+      }
       setShrinking(false);
     }
   };
@@ -921,7 +932,10 @@ export function PdfPrepClient() {
                         <button
                           key={key}
                           type="button"
-                          onClick={() => setShrinkLevel(key)}
+                          onClick={() => {
+                            setShrinkLevel(key);
+                            setShrunkResult(null);
+                          }}
                           className={`w-full rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
                             active
                               ? "border-[#0F766E] bg-[#F0FDFA] ring-1 ring-[#99F6E4]"

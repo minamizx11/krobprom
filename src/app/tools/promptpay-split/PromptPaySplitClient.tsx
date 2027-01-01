@@ -12,6 +12,7 @@ import {
   Download,
   Check,
   ShieldCheck,
+  AlertTriangle,
 } from "lucide-react";
 import { ToolShell } from "@/components/ToolShell";
 import { useToast } from "@/components/Toast";
@@ -107,12 +108,15 @@ export function PromptPaySplitClient() {
     });
 
     let subtotal = 0;
+    let unassignedCount = 0;
     items.forEach((item) => {
       const price = Math.max(0, Number(item.price) || 0);
       const validSharers = item.sharedBy.filter((id) =>
         members.some((m) => m.id === id)
       );
-      if (price > 0 && validSharers.length > 0) {
+      if (price > 0 && validSharers.length === 0) {
+        unassignedCount += 1;
+      } else if (price > 0 && validSharers.length > 0) {
         subtotal += price;
         const share = price / validSharers.length;
         validSharers.forEach((id) => {
@@ -140,13 +144,14 @@ export function PromptPaySplitClient() {
       };
     });
 
-    return { subtotal, sc, vat, grandTotal, perMember };
+    return { subtotal, sc, vat, grandTotal, perMember, unassignedCount };
   }, [members, items, scRate, vatRate, roundUpBaht]);
 
   // Active amount & label for QR generation
   const activeQrTarget = useMemo(() => {
     if (splitMode === "equal") {
       return {
+        memberId: "",
         label: `ยอดคนละ (${equalCalc.safePeople} คน)`,
         amount: equalCalc.perPerson,
       };
@@ -155,6 +160,7 @@ export function PromptPaySplitClient() {
       itemizedCalc.perMember.find((m) => m.id === selectedQrMemberId) ??
       itemizedCalc.perMember[0];
     return {
+      memberId: found?.id ?? "",
       label: found ? `ยอดของ ${found.name}` : "ยอดรวม",
       amount: found ? found.finalAmount : 0,
     };
@@ -216,7 +222,11 @@ export function PromptPaySplitClient() {
       showToast("ต้องมีสมาชิกอย่างน้อย 1 คน", "warning");
       return;
     }
-    setMembers((prev) => prev.filter((m) => m.id !== id));
+    const remaining = members.filter((m) => m.id !== id);
+    setMembers(remaining);
+    if (id === selectedQrMemberId) {
+      setSelectedQrMemberId(remaining[0]?.id ?? "");
+    }
     setItems((prev) =>
       prev.map((it) => ({
         ...it,
@@ -677,83 +687,102 @@ export function PromptPaySplitClient() {
                 </div>
 
                 <div className="space-y-3">
-                  {items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2.5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={item.name}
-                          onChange={(e) =>
-                            setItems((prev) =>
-                              prev.map((it) =>
-                                it.id === item.id
-                                  ? { ...it, name: e.target.value }
-                                  : it
-                              )
-                            )
-                          }
-                          aria-label="ชื่อรายการอาหาร"
-                          className="flex-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1E293B]"
-                        />
-                        <input
-                          type="number"
-                          min={0}
-                          value={item.price}
-                          onChange={(e) =>
-                            setItems((prev) =>
-                              prev.map((it) =>
-                                it.id === item.id
-                                  ? { ...it, price: e.target.value }
-                                  : it
-                              )
-                            )
-                          }
-                          aria-label="ราคา"
-                          className="w-24 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-right text-xs font-bold text-[#0F766E]"
-                        />
-                        <span className="text-xs text-slate-500">บ.</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setItems((prev) =>
-                              prev.filter((it) => it.id !== item.id)
-                            )
-                          }
-                          aria-label="ลบรายการ"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-[#D97706] cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
+                  {items.map((item) => {
+                    const itemPrice = Math.max(0, Number(item.price) || 0);
+                    const validSharerCount = item.sharedBy.filter((id) =>
+                      members.some((m) => m.id === id)
+                    ).length;
+                    const isUnassigned = itemPrice > 0 && validSharerCount === 0;
 
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-medium text-slate-500 mr-1">
-                          คนร่วมจ่าย:
-                        </span>
-                        {members.map((m) => {
-                          const checked = item.sharedBy.includes(m.id);
-                          return (
-                            <button
-                              key={m.id}
-                              type="button"
-                              onClick={() => handleToggleItemMember(item.id, m.id)}
-                              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                                checked
-                                  ? "bg-[#0F766E] text-white"
-                                  : "border border-[#CBD5E1] bg-white text-slate-500 hover:border-[#0F766E]"
-                              }`}
-                            >
-                              {checked && <Check className="h-3 w-3" />}
-                              {m.name}
-                            </button>
-                          );
-                        })}
+                    return (
+                      <div
+                        key={item.id}
+                        className={`rounded-xl border p-3.5 space-y-2.5 ${
+                          isUnassigned
+                            ? "border-[#FDE68A] bg-[#FFFBEB]/60"
+                            : "border-[#E2E8F0] bg-[#F8FAFC]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={item.name}
+                            onChange={(e) =>
+                              setItems((prev) =>
+                                prev.map((it) =>
+                                  it.id === item.id
+                                    ? { ...it, name: e.target.value }
+                                    : it
+                                )
+                              )
+                            }
+                            aria-label="ชื่อรายการอาหาร"
+                            className="flex-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1E293B]"
+                          />
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.price}
+                            onChange={(e) =>
+                              setItems((prev) =>
+                                prev.map((it) =>
+                                  it.id === item.id
+                                    ? { ...it, price: e.target.value }
+                                    : it
+                                )
+                              )
+                            }
+                            aria-label="ราคา"
+                            className="w-24 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-right text-xs font-bold text-[#0F766E]"
+                          />
+                          <span className="text-xs text-slate-500">บ.</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItems((prev) =>
+                                prev.filter((it) => it.id !== item.id)
+                              )
+                            }
+                            aria-label="ลบรายการ"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-[#D97706] cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-medium text-slate-500 mr-1">
+                            คนร่วมจ่าย:
+                          </span>
+                          {members.map((m) => {
+                            const checked = item.sharedBy.includes(m.id);
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => handleToggleItemMember(item.id, m.id)}
+                                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                                  checked
+                                    ? "bg-[#0F766E] text-white"
+                                    : "border border-[#CBD5E1] bg-white text-slate-500 hover:border-[#0F766E]"
+                                }`}
+                              >
+                                {checked && <Check className="h-3 w-3" />}
+                                {m.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {isUnassigned && (
+                          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1 text-[11px] font-semibold text-[#B45309]">
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
+                            <span>ยังไม่ได้เลือกคนหาร (ไม่ถูกนำมารวมยอด)</span>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -833,11 +862,20 @@ export function PromptPaySplitClient() {
               </div>
             ) : (
               <div className="space-y-2">
+                {itemizedCalc.unassignedCount > 0 && (
+                  <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-xs font-semibold text-[#B45309] flex items-start gap-2">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706] mt-0.5" />
+                    <span>
+                      มี {itemizedCalc.unassignedCount} รายการที่ยังไม่ได้เลือกคนร่วมจ่าย
+                      จึงยังไม่ถูกนำมารวมในยอดสุทธิ
+                    </span>
+                  </div>
+                )}
                 <p className="text-xs font-bold text-[#115E59]">
                   ยอดรายบุคคล (คลิกชื่อเพื่อสลับยอด QR พร้อมเพย์)
                 </p>
                 {itemizedCalc.perMember.map((m) => {
-                  const active = m.id === selectedQrMemberId;
+                  const active = m.id === activeQrTarget.memberId;
                   return (
                     <button
                       key={m.id}
@@ -894,7 +932,9 @@ export function PromptPaySplitClient() {
               />
               {promptPayInput.trim() && !parsedTarget.valid && (
                 <p className="mt-1 text-[11px] text-[#B45309] font-medium">
-                  กรุณากรอกเบอร์มือถือไทย 10 หลัก (ขึ้นต้นด้วย 0) หรือเลขบัตรประชาชน 13 หลัก
+                  {parsedTarget.errorReason === "invalid-checksum"
+                    ? "เลขบัตรประชาชน 13 หลักไม่ผ่านสูตรตรวจสอบ (Checksum) กรุณาตรวจตัวเลขอีกครั้ง"
+                    : "กรุณากรอกเบอร์มือถือไทย 10 หลัก (ขึ้นต้นด้วย 0) หรือเลขบัตรประชาชน 13 หลัก"}
                 </p>
               )}
             </div>
