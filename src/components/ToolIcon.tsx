@@ -79,6 +79,16 @@ import {
   Shapes,
   BookOpen,
   Layers,
+  Heart,
+  Wand2,
+  Moon,
+  CalendarHeart,
+  Keyboard,
+  Clover,
+  Grid3x3,
+  Frame,
+  Disc3,
+  Globe2,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -165,6 +175,16 @@ const ICON_COMPONENTS: Record<
   Shapes,
   BookOpen,
   Layers,
+  Heart,
+  Wand2,
+  Moon,
+  CalendarHeart,
+  Keyboard,
+  Clover,
+  Grid3x3,
+  Frame,
+  Disc3,
+  Globe2,
 };
 
 interface ToolIconProps {

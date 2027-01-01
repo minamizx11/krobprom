@@ -100,7 +100,17 @@ export interface ToolItem {
     | "Divide"
     | "Shapes"
     | "BookOpen"
-    | "Layers";
+    | "Layers"
+    | "Heart"
+    | "Wand2"
+    | "Moon"
+    | "CalendarHeart"
+    | "Keyboard"
+    | "Clover"
+    | "Grid3x3"
+    | "Frame"
+    | "Disc3"
+    | "Globe2";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -1419,6 +1429,156 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["Flashcards", "การ์ดคำศัพท์", "ท่องศัพท์", "อ่านหนังสือสอบ", "CSV"],
     highlights: ["พลิกการ์ด + สุ่มลำดับ (Shuffle)", "บันทึกอัตโนมัติในเครื่อง", "นำเข้า & ส่งออก CSV ได้"],
+  },
+  {
+    id: "love-days",
+    slug: "love-days",
+    href: "/tools/love-days",
+    name: "นับวันคบกัน & การ์ดครบรอบลง Story",
+    shortName: "นับวันคบกัน & การ์ดครบรอบ",
+    tagline: "คำนวณจำนวนวันที่คบกัน นับถอยหลังวันครบรอบสำคัญ พร้อมสร้างการ์ด PNG ลง Story",
+    description:
+      "กรอกชื่อเล่น 2 คนและวันเริ่มคบ แสดงจำนวนวัน เดือน ปี นับถอยหลังครบ 100/365/1,000 วัน และดาวน์โหลดการ์ดครบรอบสวยๆ ลง IG Story ได้ทันที",
+    category: "rights-consumer",
+    iconName: "Heart",
+    clientOnlyBadge: true,
+    keywords: ["นับวันคบกัน", "วันครบรอบ", "anniversary", "คู่รัก", "การ์ดลงสตอรี่", "love days"],
+    highlights: ["นับวัน/เดือน/ปี + วันครบรอบถัดไป", "สร้างการ์ดครบรอบ PNG ลง Story", "ทำในเครื่อง 100% ไม่อัปโหลด"],
+  },
+  {
+    id: "fancy-text",
+    slug: "fancy-text",
+    href: "/tools/fancy-text",
+    name: "ฟอนต์สวย & อักษรพิเศษแต่ง Bio IG / TikTok",
+    shortName: "ฟอนต์สวยแต่ง Bio IG",
+    tagline: "แปลงข้อความเป็นอักษร Unicode 7 สไตล์ + สัญลักษณ์ตกแต่งน่ารัก คัดลอกคลิกเดียว",
+    description:
+      "พิมพ์ข้อความครั้งเดียวแสดงผลครบทั้ง 7 สไตล์ (Bold, Italic, Script, Monospace, Bubble, Smallcaps, Vaporwave) คงภาษาไทยและอีโมจิไว้ครบ พร้อมคัดลอกวางใน IG/TikTok",
+    category: "work-study",
+    iconName: "Wand2",
+    clientOnlyBadge: true,
+    keywords: ["ฟอนต์สวย", "อักษรพิเศษ", "แต่ง Bio", "IG", "TikTok", "ชื่อเกม", "fancy text"],
+    highlights: ["ครบ 7 สไตล์อักษร Unicode", "ชุดสัญลักษณ์ตกแต่งน่ารัก", "กดคัดลอกใช้งานได้ทันที"],
+  },
+  {
+    id: "sleep-cycle",
+    slug: "sleep-cycle",
+    href: "/tools/sleep-cycle",
+    name: "คำนวณเวลานอน & เวลาตื่นไม่ให้เพลีย (Sleep Cycle)",
+    shortName: "คำนวณเวลานอน 90 นาที",
+    tagline: "คำนวณรอบการนอน 90 นาที (4–6 รอบ) เพื่อตื่นสดชื่นไม่มึนงง ทั้งโหมดอยากตื่น/นอนเลย",
+    description:
+      "เลือกเวลาที่ต้องการตื่นหรือเวลาที่จะเข้านอนตอนนี้ ระบบจะคำนวณรอบการนอน 90 นาทีบวกเวลาผล็อยหลับ 15 นาที แนะนำช่วงเวลาที่ตื่นแล้วสดชื่นที่สุด",
+    category: "rights-consumer",
+    iconName: "Moon",
+    clientOnlyBadge: true,
+    keywords: ["เวลานอน", "Sleep Cycle", "ตื่นไม่เพลีย", "รอบการนอน 90 นาที", "สุขภาพการนอน"],
+    highlights: ["สลับโหมดอยากตื่น / นอนตอนนี้", "คำนวณรอบหลับ 90 นาทีแม่นยำ", "ป้ายแนะนำรอบ 5–6 รอบ (7.5–9 ชม.)"],
+  },
+  {
+    id: "period-tracker",
+    slug: "period-tracker",
+    href: "/tools/period-tracker",
+    name: "คำนวณรอบเดือน & วันตกไข่โดยประมาณ",
+    shortName: "คำนวณรอบเดือน & ตกไข่",
+    tagline: "คาดการณ์วันมีประจำเดือน 3 รอบถัดไป และช่วงวันตกไข่โดยประมาณแบบส่วนตัว 100%",
+    description:
+      "กรอกวันแรกของรอบเดือนล่าสุด ระยะรอบเดือน และจำนวนวันที่มีประจำเดือน เพื่อดูปฏิทินคาดการณ์ 3 รอบถัดไปโดยไม่เก็บข้อมูลส่วนตัวบนเซิร์ฟเวอร์",
+    category: "rights-consumer",
+    iconName: "CalendarHeart",
+    clientOnlyBadge: true,
+    keywords: ["รอบเดือน", "ประจำเดือน", "วันตกไข่", "period tracker", "ปฏิทินรอบเดือน"],
+    highlights: ["คาดการณ์ล่วงหน้า 3 รอบเดือน", "แสดงช่วงวันตกไข่โดยประมาณ", "เป็นส่วนตัว 100% ในเครื่อง"],
+  },
+  {
+    id: "typing-speed",
+    slug: "typing-speed",
+    href: "/tools/typing-speed",
+    name: "ทดสอบความเร็วพิมพ์ดีด ไทย–อังกฤษ (WPM)",
+    shortName: "ทดสอบพิมพ์ดีด WPM",
+    tagline: "วัดความเร็วพิมพ์ดีดภาษาไทยและอังกฤษ (30 / 60 วินาที) ไฮไลต์ถูก-ผิด Real-time",
+    description:
+      "สลับโหมดบทความภาษาไทยและภาษาอังกฤษ จับเวลา 30 หรือ 60 วินาที แสดงไฮไลต์ตัวอักษรถูก/ผิดทันที พร้อมสรุปคะแนน WPM, CPM และความแม่นยำ %",
+    category: "work-study",
+    iconName: "Keyboard",
+    clientOnlyBadge: true,
+    keywords: ["พิมพ์ดีด", "WPM", "typing test", "ฝึกพิมพ์ไทย", "ฝึกพิมพ์อังกฤษ", "ความเร็วพิมพ์"],
+    highlights: ["รองรับทั้งภาษาไทย & อังกฤษ", "เลือกจับเวลา 30 / 60 วินาที", "สรุป WPM, CPM & ความแม่นยำ %"],
+  },
+  {
+    id: "lucky-number",
+    slug: "lucky-number",
+    href: "/tools/lucky-number",
+    name: "คำนวณผลรวมเบอร์โทร & ทะเบียนรถ",
+    shortName: "ผลรวมเบอร์โทร / ทะเบียนรถ",
+    tagline: "คำนวณผลรวมตัวเลข ผลรวมเลขตัวเดียว คู่เลขเรียงลำดับ และคำทำนายสนุกๆ",
+    description:
+      "กรอกเบอร์โทรศัพท์หรือเลขทะเบียนรถ (มีตัวอักษรไทยปนได้) ระบบดึงตัวเลขคำนวณผลรวมทั้งหมด Digital Root และแจกแจงคู่เลขพร้อมคำอธิบายสนุกๆ เพื่อความบันเทิง",
+    category: "rights-consumer",
+    iconName: "Clover",
+    clientOnlyBadge: true,
+    keywords: ["เบอร์มงคล", "ผลรวมเบอร์โทร", "ทะเบียนรถ", "คู่เลข", "ดูดวงเบอร์"],
+    highlights: ["รองรับทั้งเบอร์โทร & ทะเบียนรถ", "แยกคู่เลขเรียงลำดับอัตโนมัติ", "คำอธิบายผลรวมสนุกๆ"],
+  },
+  {
+    id: "ig-grid-splitter",
+    slug: "ig-grid-splitter",
+    href: "/tools/ig-grid-splitter",
+    name: "ตัดรูปลง IG Grid (3×1 / 3×2 / 3×3)",
+    shortName: "ตัดรูปลง IG Grid",
+    tagline: "ตัดภาพเดียวเป็นช่องสี่เหลี่ยมจัตุรัสลงโปรไฟล์ IG พร้อมหมายเลขลำดับการโพสต์",
+    description:
+      "อัปโหลดรูปเดียว เลือกรูปแบบ 3×1, 3×2 หรือ 3×3 พรีวิวเส้นตัดและหมายเลขลำดับโพสต์ (1 จากขวาล่างไปซ้ายบน) พร้อมปุ่มดาวน์โหลดทีละช่องในเครื่อง 100%",
+    category: "media-files",
+    iconName: "Grid3x3",
+    clientOnlyBadge: true,
+    keywords: ["IG Grid", "ตัดรูป 9 ช่อง", "Instagram", "แบ่งรูป", "grid splitter"],
+    highlights: ["รองรับ 3×1, 3×2 และ 3×3", "บอกลำดับโพสต์รูปไหนลงก่อน", "ดาวน์โหลด PNG คมชัดทีละช่อง"],
+  },
+  {
+    id: "aesthetic-frame",
+    slug: "aesthetic-frame",
+    href: "/tools/aesthetic-frame",
+    name: "ใส่กรอบโพลารอยด์ & กรอบขาวลง IG",
+    shortName: "กรอบโพลารอยด์ & กรอบขาว",
+    tagline: "ใส่กรอบขาวสไตล์มินิมอล 1:1 / 4:5 / โพลารอยด์ พร้อมแคปชันและวันที่ด้านล่าง",
+    description:
+      "อัปโหลดรูป เลือกสไตล์กรอบโพลารอยด์หรือกรอบขาวลง IG ปรับสีพื้นกรอบ ใส่ข้อความแคปชันและวันที่ด้านล่าง แล้วดาวน์โหลดเป็นไฟล์ PNG/JPG ได้ทันที",
+    category: "media-files",
+    iconName: "Frame",
+    clientOnlyBadge: true,
+    keywords: ["กรอบโพลารอยด์", "กรอบขาว IG", "polaroid", "แต่งรูป", "aesthetic frame"],
+    highlights: ["โหมดโพลารอยด์ / 1:1 / 4:5", "ใส่แคปชัน & วันที่บนกรอบได้", "เลือกสีกรอบ & โหลด PNG/JPG"],
+  },
+  {
+    id: "spin-wheel",
+    slug: "spin-wheel",
+    href: "/tools/spin-wheel",
+    name: "วงล้อสุ่มเสี่ยงทาย (Spin the Wheel)",
+    shortName: "วงล้อสุ่มเสี่ยงทาย",
+    tagline: "หมุนวงล้อสุ่มจริงบน Canvas พร้อมพรีเซ็ตวัยรุ่น กินอะไรดี / ใครเลี้ยงชาบู / ดูหนัง",
+    description:
+      "วงล้อสุ่มแบบมีแรงเฉื่อยชะลอหยุดจริง เลือกพรีเซ็ตสนุกๆ หรือเพิ่ม/ลบตัวเลือกเองได้ตามใจ ใช้งานได้ทันทีไม่ต้องติดตั้งแอป",
+    category: "work-study",
+    iconName: "Disc3",
+    clientOnlyBadge: true,
+    keywords: ["วงล้อสุ่ม", "Spin the Wheel", "กินอะไรดี", "สุ่มชื่อ", "เกมวงล้อ"],
+    highlights: ["หมุนวงล้อจริงมีแรงเฉื่อย", "4 พรีเซ็ตวัยรุ่นยอดฮิต", "เพิ่ม/ลบตัวเลือกได้อิสระ"],
+  },
+  {
+    id: "world-clock",
+    slug: "world-clock",
+    href: "/tools/world-clock",
+    name: "เทียบเวลาไทยกับต่างประเทศ (KST / JST / GMT / US)",
+    shortName: "เทียบเวลาไทย–ตปท.",
+    tagline: "นาฬิกาเวลาจริง + แปลงเวลาไทยเป็นเกาหลี ญี่ปุ่น อังกฤษ อเมริกา สำหรับเช็กเวลากดบัตร/ปล่อย MV",
+    description:
+      "ดูเวลาจริงของประเทศยอดนิยมพร้อมตัวแปลงเวลาไทย (UTC+7) เป็น KST, JST, GMT/BST, EST และ PST พร้อมบอกชัดเจนว่าเป็นวันเดียวกัน วันก่อนหน้า หรือวันถัดไป",
+    category: "work-study",
+    iconName: "Globe2",
+    clientOnlyBadge: true,
+    keywords: ["เทียบเวลา", "เวลาเกาหลี", "KST", "JST", "EST", "PST", "กดบัตรคอนเสิร์ต", "ปล่อย MV"],
+    highlights: ["นาฬิกาสด 6 ไทม์โซนยอดฮิต", "แปลงเวลากดบัตร/ไลฟ์สดแม่นยำ", "บอกวันก่อนหน้า/วันถัดไปชัดเจน"],
   },
 ];
 
