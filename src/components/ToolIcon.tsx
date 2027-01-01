@@ -59,6 +59,16 @@ import {
   Coins,
   Globe,
   PieChart,
+  Scale,
+  Shield,
+  Landmark,
+  ScrollText,
+  ShoppingBasket,
+  Coffee,
+  Barcode,
+  Mail,
+  Briefcase,
+  Tag,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -125,6 +135,16 @@ const ICON_COMPONENTS: Record<
   Coins,
   Globe,
   PieChart,
+  Scale,
+  Shield,
+  Landmark,
+  ScrollText,
+  ShoppingBasket,
+  Coffee,
+  Barcode,
+  Mail,
+  Briefcase,
+  Tag,
 };
 
 interface ToolIconProps {

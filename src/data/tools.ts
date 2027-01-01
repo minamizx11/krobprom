@@ -80,7 +80,17 @@ export interface ToolItem {
     | "CalendarClock"
     | "Coins"
     | "Globe"
-    | "PieChart";
+    | "PieChart"
+    | "Scale"
+    | "Shield"
+    | "Landmark"
+    | "ScrollText"
+    | "ShoppingBasket"
+    | "Coffee"
+    | "Barcode"
+    | "Mail"
+    | "Briefcase"
+    | "Tag";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -1099,6 +1109,156 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["50/30/20", "จัดงบเงินเดือน", "บริหารเงิน", "ออมเงิน", "วางแผนการเงิน"],
     highlights: ["พรีเซ็ต 50/30/20 & สูตรออมหนัก", "ปรับสัดส่วนเอง + ตรวจครบ 100%", "แถบสัดส่วนอ่านง่าย"],
+  },
+  {
+    id: "severance-calc",
+    slug: "severance-calc",
+    href: "/tools/severance-calc",
+    name: "คำนวณค่าชดเชยเลิกจ้าง (พ.ร.บ.แรงงาน)",
+    shortName: "ค่าชดเชยเลิกจ้าง",
+    tagline: "คำนวณค่าชดเชยเลิกจ้าง 6 ขั้น (30–400 วัน) ตาม ม.118 พร้อมค่าบอกกล่าวล่วงหน้า",
+    description:
+      "กรอกเงินเดือนและอายุงาน (ปี/เดือน/วัน) เพื่อดูสิทธิค่าชดเชยตาม พ.ร.บ.คุ้มครองแรงงาน ม.118 ทั้ง 6 ระดับ พร้อมคำนวณค่าสินจ้างแทนการบอกกล่าวล่วงหน้า (ค่าตกใจ)",
+    category: "rights-consumer",
+    iconName: "Scale",
+    clientOnlyBadge: true,
+    keywords: ["ค่าชดเชย", "เลิกจ้าง", "พ.ร.บ.แรงงาน", "ม.118", "ค่าตกใจ", "บอกกล่าวล่วงหน้า"],
+    highlights: ["ครบ 6 ขั้น (30–400 วัน)", "รวมค่าบอกกล่าวล่วงหน้า", "คำนวณจากฐานวันละเงินเดือน÷30"],
+  },
+  {
+    id: "sso-pension",
+    slug: "sso-pension",
+    href: "/tools/sso-pension",
+    name: "คำนวณบำเหน็จ/บำนาญชราภาพ ประกันสังคม",
+    shortName: "บำนาญประกันสังคม",
+    tagline: "คำนวณเงินชราภาพ ม.33 (ส่ง <180 เดือนรับบำเหน็จ / ≥180 เดือนรับบำนาญรายเดือน)",
+    description:
+      "กรอกจำนวนเดือนที่ส่งสมทบและเงินเดือนเฉลี่ย 60 เดือนสุดท้าย (เพดาน 15,000 บาท) คำนวณบำเหน็จก้อนเดียวหรือบำนาญรายเดือน 20% + เพิ่มปีละ 1.5%",
+    category: "rights-consumer",
+    iconName: "Shield",
+    clientOnlyBadge: true,
+    keywords: ["ประกันสังคม", "บำนาญชราภาพ", "บำเหน็จชราภาพ", "ม.33", "180 เดือน", "อายุ 55"],
+    highlights: ["แยกบำเหน็จ vs บำนาญอัตโนมัติ", "สูตร 20% + 1.5% ต่อปีที่เกิน", "เพดานฐานเงินเดือน 15,000 บาท"],
+  },
+  {
+    id: "land-tax-calc",
+    slug: "land-tax-calc",
+    href: "/tools/land-tax-calc",
+    name: "ประมาณการภาษีที่ดินและสิ่งปลูกสร้าง",
+    shortName: "ภาษีที่ดินและสิ่งปลูกสร้าง",
+    tagline: "คำนวณภาษีที่ดินรายปีแบบขั้นบันได (เกษตร / บ้านหลังแรก / หลังที่ 2 / พาณิชย์ / รกร้าง)",
+    description:
+      "เลือกประเภทการใช้ประโยชน์และกรอกราคาประเมินทุนทรัพย์ แสดงภาษีรายปี ตารางขั้นบันได และสิทธิยกเว้น 50 ล้านบาทแรกสำหรับบ้านหลังหลัก/เกษตรกรรม",
+    category: "finance-life",
+    iconName: "Landmark",
+    clientOnlyBadge: true,
+    keywords: ["ภาษีที่ดิน", "สิ่งปลูกสร้าง", "บ้านหลังแรก", "ที่ดินรกร้าง", "ราคาประเมิน"],
+    highlights: ["ครบ 5 ประเภทการใช้ประโยชน์", "ยกเว้น 50 ล้านบ้านหลังหลัก", "ตารางขั้นบันไดชัดเจน"],
+  },
+  {
+    id: "land-transfer-fee",
+    slug: "land-transfer-fee",
+    href: "/tools/land-transfer-fee",
+    name: "คำนวณค่าโอนบ้าน-ที่ดิน ณ กรมที่ดิน",
+    shortName: "ค่าโอนบ้าน-ที่ดิน",
+    tagline: "ประมาณการค่าโอน 2%, จดจำนอง 1%, อากร 0.5% หรือภาษีธุรกิจเฉพาะ 3.3%",
+    description:
+      "กรอกราคาประเมิน ราคาซื้อขาย ระยะเวลาถือครอง การมีชื่อในทะเบียนบ้าน และยอดกู้ เพื่อสรุปค่าใช้จ่ายทั้งหมดที่ต้องเตรียมวันโอนกรรมสิทธิ์",
+    category: "finance-life",
+    iconName: "ScrollText",
+    clientOnlyBadge: true,
+    keywords: ["ค่าโอนที่ดิน", "ค่าโอนบ้าน", "จดจำนอง 1%", "ภาษีธุรกิจเฉพาะ", "อากรแสตมป์", "กรมที่ดิน"],
+    highlights: ["เลือกอากร 0.5% vs ธุรกิจเฉพาะ 3.3%", "รวมค่าจดจำนอง 1% (ตัวเลือก)", "สรุปงบวันโอนครบจบ"],
+  },
+  {
+    id: "unit-price-compare",
+    slug: "unit-price-compare",
+    href: "/tools/unit-price-compare",
+    name: "เทียบราคาสินค้าต่อหน่วย (หาความคุ้มค่า)",
+    shortName: "เทียบราคาต่อหน่วย",
+    tagline: "เปรียบเทียบสินค้า 2–6 ขนาด (กรัม/มล./ชิ้น) หาแพ็กที่ถูกและคุ้มที่สุดทันที",
+    description:
+      "เพิ่มสินค้าได้สูงสุด 6 รายการ กรอกราคาและปริมาณ ระบบจะคำนวณราคาต่อหน่วย จัดอันดับความคุ้มค่า และบอกส่วนต่างประหยัดเป็น % ทันที",
+    category: "rights-consumer",
+    iconName: "ShoppingBasket",
+    clientOnlyBadge: true,
+    keywords: ["เทียบราคา", "ราคาต่อหน่วย", "คุ้มค่า", "ช้อปปิ้ง", "ซูเปอร์มาร์เก็ต", "unit price"],
+    highlights: ["เทียบได้พร้อมกัน 2–6 รายการ", "ไฮไลต์ตัวที่คุ้มที่สุดอัตโนมัติ", "แสดง % ประหยัดเทียบตัวแพงสุด"],
+  },
+  {
+    id: "breakeven-shop",
+    slug: "breakeven-shop",
+    href: "/tools/breakeven-shop",
+    name: "คำนวณจุดคุ้มทุนร้านค้า / คาเฟ่",
+    shortName: "จุดคุ้มทุนร้านค้า",
+    tagline: "คำนวณจำนวนชิ้นและยอดขายที่ต้องทำได้ต่อเดือน/ต่อวันเพื่อให้ร้านคืนทุน",
+    description:
+      "กรอกค่าใช้จ่ายคงที่รายเดือน (ค่าเช่า พนักงาน น้ำไฟ) ราคาขาย และต้นทุนผันแปรต่อชิ้น เพื่อดูกำไรส่วนเกิน (Contribution Margin) และจุดคุ้มทุนทันที",
+    category: "work-study",
+    iconName: "Coffee",
+    clientOnlyBadge: true,
+    keywords: ["จุดคุ้มทุน", "breakeven", "เปิดร้าน", "คาเฟ่", "SME", "ต้นทุนคงที่"],
+    highlights: ["คำนวณยอดคุ้มทุนต่อเดือน & ต่อวัน", "แสดง Contribution Margin", "เตือนทันทีหากตั้งราคาต่ำกว่าทุน"],
+  },
+  {
+    id: "barcode-maker",
+    slug: "barcode-maker",
+    href: "/tools/barcode-maker",
+    name: "สร้างบาร์โค้ด CODE128 ดาวน์โหลด PNG",
+    shortName: "สร้างบาร์โค้ด CODE128",
+    tagline: "สร้างบาร์โค้ด CODE128 คมชัดพร้อมสแกนจริง ปรับขนาดได้ ดาวน์โหลด PNG ในเครื่อง",
+    description:
+      "พิมพ์รหัสสินค้า/เลขพัสดุ (ภาษาอังกฤษ ตัวเลข สัญลักษณ์) วาดบาร์โค้ด CODE128 Set B บน Canvas พื้นหลังขาวสำหรับสแกนจริง ปรับขนาดและดาวน์โหลด PNG ทันที",
+    category: "work-study",
+    iconName: "Barcode",
+    clientOnlyBadge: true,
+    keywords: ["บาร์โค้ด", "CODE128", "barcode", "สร้างบาร์โค้ด", "PNG", "รหัสสินค้า"],
+    highlights: ["มาตรฐาน CODE128 สแกนได้จริง", "พื้นหลังขาวคมชัด ปรับขนาดได้", "ดาวน์โหลด PNG 100% Client-side"],
+  },
+  {
+    id: "email-signature",
+    slug: "email-signature",
+    href: "/tools/email-signature",
+    name: "สร้างลายเซ็นอีเมล (Email Signature)",
+    shortName: "สร้างลายเซ็นอีเมล",
+    tagline: "ออกแบบลายเซ็นอีเมลมืออาชีพ 3 สไตล์ คัดลอก Rich HTML วางใน Gmail/Outlook ได้เลย",
+    description:
+      "กรอกชื่อ ตำแหน่ง บริษัท เบอร์โทร อีเมล และเว็บไซต์ เลือกเทมเพลตสีสะอาดตา คัดลอกแบบ Rich HTML เพื่อวางใน Gmail/Outlook หรือคัดลอกโค้ด HTML ได้ทันที",
+    category: "work-study",
+    iconName: "Mail",
+    clientOnlyBadge: true,
+    keywords: ["ลายเซ็นอีเมล", "Email Signature", "Gmail", "Outlook", "HTML Signature"],
+    highlights: ["3 สไตล์มืออาชีพสะอาดตา", "ปุ่มคัดลอก Rich HTML วางได้ทันที", "ปลอดภัย XSS ด้วย HTML Escape"],
+  },
+  {
+    id: "business-reg-checklist",
+    slug: "business-reg-checklist",
+    href: "/tools/business-reg-checklist",
+    name: "เช็กลิสต์เตรียมจดทะเบียนบริษัท / หจก. / ร้านค้า",
+    shortName: "เช็กลิสต์จดทะเบียนธุรกิจ",
+    tagline: "เช็กลิสต์เอกสารและขั้นตอนจดทะเบียนธุรกิจ 3 รูปแบบ พร้อมบันทึกความคืบหน้าในเครื่อง",
+    description:
+      "เลือกรูปแบบกิจการ (บุคคลธรรมดา / ห้างหุ้นส่วนจำกัด / บริษัทจำกัด) ติ๊กเช็กเอกสารสำคัญ ขั้นตอนจองชื่อ DBD และจด VAT พร้อมบันทึกในเบราว์เซอร์อัตโนมัติ",
+    category: "work-study",
+    iconName: "Briefcase",
+    clientOnlyBadge: true,
+    keywords: ["จดทะเบียนบริษัท", "หจก.", "ทะเบียนพาณิชย์", "DBD", "เปิดบริษัท", "เช็กลิสต์"],
+    highlights: ["ครบ 3 รูปแบบกิจการ", "บันทึกความคืบหน้าในเครื่อง", "สรุปขั้นตอน DBD & ภาษี"],
+  },
+  {
+    id: "sku-generator",
+    slug: "sku-generator",
+    href: "/tools/sku-generator",
+    name: "สร้างรหัสสินค้า SKU อัตโนมัติ (Bulk + CSV)",
+    shortName: "สร้างรหัส SKU",
+    tagline: "สร้างชุดรหัส SKU มาตรฐานจากหมวดหมู่ สี ไซซ์ แบบ Bulk พร้อมส่งออกไฟล์ CSV",
+    description:
+      "กรอกหมวดหมู่ ชนิดสินค้า รายการสี/รุ่น และไซซ์ที่ต้องการ ระบบจะจับคู่สร้างชุดรหัส SKU ตัวพิมพ์ใหญ่สะอาดตา พร้อมคัดลอกทั้งหมดหรือดาวน์โหลด CSV ทันที",
+    category: "work-study",
+    iconName: "Tag",
+    clientOnlyBadge: true,
+    keywords: ["SKU", "รหัสสินค้า", "สต็อก", "ขายของออนไลน์", "CSV", "Bulk SKU"],
+    highlights: ["สร้างรหัส SKU ทีละหลายรายการ", "จัดรูปแบบตัวพิมพ์ใหญ่มาตรฐาน", "คัดลอกทั้งหมด & ส่งออก CSV"],
   },
 ];
 
