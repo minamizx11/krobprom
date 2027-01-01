@@ -1,9 +1,17 @@
-import type { NextRequest } from "next/server";
 import { TOOLS, getCategoryLabel } from "@/data/tools";
 import { createOgImageResponse } from "@/lib/ogCard";
 
-export async function GET(request: NextRequest) {
-  const slug = request.nextUrl.searchParams.get("tool")?.trim() ?? "";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return TOOLS.map((tool) => ({ tool: tool.slug }));
+}
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ tool: string }> }
+) {
+  const { tool: slug } = await context.params;
   const tool = TOOLS.find((t) => t.slug === slug);
 
   if (!tool) {

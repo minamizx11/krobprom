@@ -1,6 +1,7 @@
 import { TOOLS } from "@/data/tools";
 import { createOgImageResponse, OG_SIZE } from "@/lib/ogCard";
 
+export const dynamic = "force-static";
 export const alt = "KrobProm (ครบพร้อม) — ชุดเครื่องมือเอกสารและชีวิตประจำวันคนไทย";
 export const size = OG_SIZE;
 export const contentType = "image/png";

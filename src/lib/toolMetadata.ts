@@ -11,7 +11,7 @@ export function createToolMetadata(
     overrides?.description ??
     tool?.description ??
     "ชุดเครื่องมือจัดการเอกสาร ราชการ และสิทธิคนไทยแบบ Client-side 100%";
-  const ogImageUrl = `/api/og?tool=${encodeURIComponent(slug)}`;
+  const ogImageUrl = `/og/${encodeURIComponent(slug)}/image.png`;
 
   return {
     title,
