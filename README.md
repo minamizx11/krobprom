@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KrobProm (ครบพร้อม)
 
-## Getting Started
+[![CI](https://github.com/minamizx11/krobprom/actions/workflows/ci.yml/badge.svg)](https://github.com/minamizx11/krobprom/actions/workflows/ci.yml)
 
-First, run the development server:
+ชุดเครื่องมือจัดการเอกสาร ราชการ สิทธิ และวางแผนชีวิตสำหรับคนไทยแบบ **Client-side 100% (Zero Upload)** พัฒนาด้วย Next.js (App Router), TypeScript, Tailwind CSS และ Vitest
+
+> **หมายเหตุ:** KrobProm เป็นเครื่องมืออิสระพัฒนาเพื่ออำนวยความสะดวกประชาชน ไม่ใช่เว็บไซต์ของหน่วยงานราชการ
+
+## เครื่องมือทั้ง 10 รายการ
+1. **พร้อมยื่น (`/tools/watermark`)** — ขีดคร่อมสำเนาบัตรประชาชนบน HTML5 Canvas ส่งออก JPG/PNG ในเครื่อง 100%
+2. **จัดรูปติดบัตร 4×6 นิ้ว (`/tools/id-photo`)** — จัดเรียงรูป 1 / 1.5 / 2 นิ้ว และพาสปอร์ต 300 DPI พร้อมเส้นนำสายตาและรอยตัด
+3. **รวมรูป & ย่อ PDF (`/tools/pdf-prep`)** — รวมหลายภาพเป็น PDF และย่อขนาดไฟล์ PDF ในเบราว์เซอร์ 100%
+4. **Smart Checklist ติดต่อราชการ (`/tools/checklist`)** — เช็กลิสต์เอกสารตามเงื่อนไขจริงพร้อมบันทึกใน `localStorage`
+5. **เช็กสิทธิรัฐ & ประกันสังคม (`/tools/rights`)** — สรุปสิทธิ ม.33 / ม.39 / ม.40 / บัตรทอง ตามช่วงอายุและภาษี
+6. **ตรวจจุดเสี่ยงสัญญาเช่าหอพัก (`/tools/dorm-contract`)** — คัดกรองเงื่อนไขสัญญาเช่าอ้างอิงประกาศ สคบ.
+7. **ศูนย์รวมเช็กก่อนโอน (`/tools/scam-check`)** — ตรวจสูตร Checksum เลข 13 หลักและสแกนคำต้องสงสัยใน SMS/แชตแบบ Offline
+8. **คำนวณค่าไฟ & มิเตอร์ TOU (`/tools/electric-tou`)** — เปรียบเทียบอัตราก้าวหน้าจริง (กฟน./กฟภ. 1.1.2) กับมิเตอร์ TOU
+9. **Smart Thai Leave Planner (`/tools/leave-planner`)** — วางแผนวันลาหยุดยาวและส่งออกไฟล์ปฏิทิน `.ics`
+10. **หารบิล & สร้าง QR พร้อมเพย์ (`/tools/promptpay-split`)** — หารเท่ากัน/ตามรายการ + สร้าง QR พร้อมเพย์มาตรฐาน ธปท. (EMVCo CRC16)
+
+## คำสั่งสำหรับพัฒนาและทดสอบ
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev       # รันเซิร์ฟเวอร์พัฒนาที่ http://localhost:3000
+npm test          # รัน Vitest Unit Tests
+npm run lint      # ตรวจสอบ ESLint
+npm run build     # Build Production
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
