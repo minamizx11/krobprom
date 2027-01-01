@@ -37,7 +37,13 @@ export interface ToolItem {
     | "FileSignature"
     | "ImageDown"
     | "MapPinOff"
-    | "ScanQrCode";
+    | "ScanQrCode"
+    | "Calculator"
+    | "Wallet"
+    | "Home"
+    | "Car"
+    | "PiggyBank"
+    | "Banknote";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -396,6 +402,96 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["QR Code", "Wi-Fi QR", "URL QR", "สร้างคิวอาร์โค้ด", "SVG", "PNG"],
     highlights: ["ครบ 4 โหมดรวม Wi-Fi", "ส่งออกทั้ง PNG & SVG", "ปรับสีและขนาดได้"],
+  },
+  {
+    id: "thai-tax",
+    slug: "thai-tax",
+    href: "/tools/thai-tax",
+    name: "คำนวณภาษี ภ.ง.ด.90/91",
+    shortName: "คำนวณภาษีไทย",
+    tagline: "คำนวณภาษีเงินได้บุคคลธรรมดาตามขั้นบันไดไทย พร้อมเทียบยอดจ่ายเพิ่มหรือได้คืน",
+    description:
+      "หักค่าใช้จ่าย 40(1) อัตโนมัติ รองรับลดหย่อนส่วนตัว ประกันสังคม ประกันชีวิต/สุขภาพ กองทุน ดอกเบี้ยบ้าน บุตร/บิดามารดา พร้อมตารางขั้นบันได 0%–35%",
+    category: "finance-life",
+    iconName: "Calculator",
+    clientOnlyBadge: true,
+    keywords: ["ภาษี", "ภ.ง.ด.90", "ภ.ง.ด.91", "ลดหย่อนภาษี", "ขอคืนภาษี", "tax"],
+    highlights: ["ตารางขั้นบันได 0%–35%", "เทียบจ่ายเพิ่ม vs ได้คืน", "คำนวณในเครื่อง 100%"],
+  },
+  {
+    id: "salary-ot",
+    slug: "salary-ot",
+    href: "/tools/salary-ot",
+    name: "คำนวณเงินเดือนสุทธิ & ค่า OT",
+    shortName: "เงินเดือนสุทธิ & OT",
+    tagline: "จำลองสลิปเงินเดือน หักประกันสังคม PVD ภาษี และคำนวณค่า OT 1.5×/2×/3×",
+    description:
+      "เลือกเพดานประกันสังคม 15,000 หรือ 17,500 บาท ปรับ % PVD และกรอกชั่วโมง OT ตามกฎหมายแรงงานไทย เพื่อดูเงินเข้าบัญชีสุทธิทันที",
+    category: "finance-life",
+    iconName: "Wallet",
+    clientOnlyBadge: true,
+    keywords: ["เงินเดือน", "OT", "ประกันสังคม", "PVD", "เงินสุทธิ", "สลิปเงินเดือน"],
+    highlights: ["รองรับเพดาน สปส. 15k/17.5k", "สูตร OT 1.5×/2×/3×", "สรุปสลิปชัดเจน"],
+  },
+  {
+    id: "home-loan",
+    slug: "home-loan",
+    href: "/tools/home-loan",
+    name: "คำนวณผ่อนบ้าน & โปะบ้านลดดอก",
+    shortName: "ผ่อนบ้าน & โปะลดดอก",
+    tagline: "จำลองค่างวดบ้านลดต้นลดดอก 2 ช่วงอัตราดอกเบี้ย พร้อมคำนวณยอดโปะเพิ่ม",
+    description:
+      "กรอกวงเงินกู้ ดอกเบี้ย 3 ปีแรกและปีที่ 4+ แล้วลองเลื่อนสไลเดอร์โปะเพิ่มรายเดือน เพื่อดูว่าประหยัดดอกเบี้ยและผ่อนหมดเร็วขึ้นกี่ปี",
+    category: "finance-life",
+    iconName: "Home",
+    clientOnlyBadge: true,
+    keywords: ["ผ่อนบ้าน", "สินเชื่อบ้าน", "โปะบ้าน", "ลดต้นลดดอก", "ดอกเบี้ยบ้าน", "รีไฟแนนซ์"],
+    highlights: ["ดอกเบี้ย 2 ช่วง (1–3 ปี / 4+)", "จำลองโปะเพิ่มรายเดือน", "โชว์ดอกเบี้ยที่ประหยัดได้"],
+  },
+  {
+    id: "car-loan",
+    slug: "car-loan",
+    href: "/tools/car-loan",
+    name: "คำนวณผ่อนรถ Flat vs Effective",
+    shortName: "ผ่อนรถ Flat vs Effective",
+    tagline: "คำนวณค่างวดรถยนต์รวม VAT 7% พร้อมแปลงดอกเบี้ย Flat เป็น Effective แท้จริง",
+    description:
+      "รู้ทันดอกเบี้ยเช่าซื้อรถ Flat Rate ว่าคิดเป็นอัตราดอกเบี้ยลดต้นลดดอก (Effective Rate / IRR) แท้จริงกี่เปอร์เซ็นต์ต่อปี พร้อมยอดจ่ายรวมตลอดสัญญา",
+    category: "finance-life",
+    iconName: "Car",
+    clientOnlyBadge: true,
+    keywords: ["ผ่อนรถ", "ค่างวดรถ", "Flat Rate", "Effective Rate", "เช่าซื้อ", "ไฟแนนซ์"],
+    highlights: ["รวม VAT 7% ในค่างวด", "แปลง Flat → Effective (IRR)", "ดาวน์เป็นบาทหรือ % ได้"],
+  },
+  {
+    id: "saving-goal",
+    slug: "saving-goal",
+    href: "/tools/saving-goal",
+    name: "วางแผนออมเงิน & ดอกเบี้ยทบต้น",
+    shortName: "วางแผนออมเงิน",
+    tagline: "คำนวณยอดออมต่อเดือนให้ถึงเป้า หรือจำลองเงินก้อนอนาคตจากดอกเบี้ยทบต้น",
+    description:
+      "มีพรีเซ็ตเป้าหมายยอดฮิต (กองทุนฉุกเฉิน เที่ยวญี่ปุ่น เงินดาวน์บ้าน) พร้อมกราฟแท่งเปรียบเทียบเงินต้นที่ออมเองกับดอกเบี้ยทบต้น",
+    category: "finance-life",
+    iconName: "PiggyBank",
+    clientOnlyBadge: true,
+    keywords: ["ออมเงิน", "ดอกเบี้ยทบต้น", "กองทุนฉุกเฉิน", "เป้าหมายการเงิน", "compound"],
+    highlights: ["2 โหมด: หาค่างวด / หาเงินก้อน", "พรีเซ็ตเป้าหมายยอดฮิต", "กราฟเทียบเงินต้น vs ดอกเบี้ย"],
+  },
+  {
+    id: "baht-text",
+    slug: "baht-text",
+    href: "/tools/baht-text",
+    name: "แปลงตัวเลขเป็นคำอ่านบาทถ้วน",
+    shortName: "แปลงบาทถ้วน (BAHTTEXT)",
+    tagline: "แปลงจำนวนเงินเป็นตัวอักษรภาษาไทยมาตรฐานราชบัณฑิตฯ สำหรับเช็คและใบเสร็จ",
+    description:
+      "รองรับทศนิยม 2 ตำแหน่ง (สตางค์) หลักพันล้าน และกฎเอ็ด/ยี่อย่างถูกต้องเหมือนสูตร BAHTTEXT ใน Excel พร้อมปุ่มคัดลอกทันที",
+    category: "finance-life",
+    iconName: "Banknote",
+    clientOnlyBadge: true,
+    keywords: ["บาทถ้วน", "BAHTTEXT", "เขียนเช็ค", "ใบเสร็จ", "แปลงตัวเลขเป็นตัวหนังสือ"],
+    highlights: ["มาตรฐานราชบัณฑิตฯ", "รองรับสตางค์ & หลักล้าน+", "คัดลอกลงคลิปบอร์ดทันที"],
   },
 ];
 

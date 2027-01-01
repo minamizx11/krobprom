@@ -16,6 +16,12 @@ import {
   ImageDown,
   MapPinOff,
   ScanQrCode,
+  Calculator,
+  Wallet,
+  Home,
+  Car,
+  PiggyBank,
+  Banknote,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -39,6 +45,12 @@ const ICON_COMPONENTS: Record<
   ImageDown,
   MapPinOff,
   ScanQrCode,
+  Calculator,
+  Wallet,
+  Home,
+  Car,
+  PiggyBank,
+  Banknote,
 };
 
 interface ToolIconProps {
