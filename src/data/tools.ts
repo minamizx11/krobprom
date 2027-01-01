@@ -43,7 +43,13 @@ export interface ToolItem {
     | "Home"
     | "Car"
     | "PiggyBank"
-    | "Banknote";
+    | "Banknote"
+    | "FileSpreadsheet"
+    | "Percent"
+    | "Store"
+    | "Languages"
+    | "Ruler"
+    | "KeyRound";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -492,6 +498,96 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["บาทถ้วน", "BAHTTEXT", "เขียนเช็ค", "ใบเสร็จ", "แปลงตัวเลขเป็นตัวหนังสือ"],
     highlights: ["มาตรฐานราชบัณฑิตฯ", "รองรับสตางค์ & หลักล้าน+", "คัดลอกลงคลิปบอร์ดทันที"],
+  },
+  {
+    id: "invoice-maker",
+    slug: "invoice-maker",
+    href: "/tools/invoice-maker",
+    name: "สร้างใบเสนอราคา / ใบแจ้งหนี้ / ใบเสร็จ PDF",
+    shortName: "ใบเสนอราคา / ใบเสร็จ",
+    tagline: "ออกเอกสารการค้าไทยพร้อมคำอ่านบาทถ้วนและ QR พร้อมเพย์ พิมพ์ A4 ทันที",
+    description:
+      "รองรับใบเสนอราคา ใบแจ้งหนี้ และใบเสร็จรับเงิน คำนวณ VAT 7% + หัก ณ ที่จ่าย 3% แปลงบาทถ้วนอัตโนมัติ แนบ QR พร้อมเพย์ท้ายบิล และพิมพ์ A4/PDF ได้ทันที",
+    category: "work-study",
+    iconName: "FileSpreadsheet",
+    clientOnlyBadge: true,
+    keywords: ["ใบเสนอราคา", "ใบแจ้งหนี้", "ใบเสร็จ", "invoice", "quotation", "ฟรีแลนซ์"],
+    highlights: ["ครบ 3 เอกสารการค้า", "แนบ QR พร้อมเพย์อัตโนมัติ", "พิมพ์ A4/PDF สะอาดตา"],
+  },
+  {
+    id: "wht-calc",
+    slug: "wht-calc",
+    href: "/tools/wht-calc",
+    name: "คำนวณหัก ณ ที่จ่าย 3% (WHT) ฟรีแลนซ์",
+    shortName: "หัก ณ ที่จ่าย (WHT)",
+    tagline: "คำนวณภาษีหัก ณ ที่จ่ายทั้งคิดเดินหน้าและคิดย้อนกลับ (Gross-up) รวม VAT 7%",
+    description:
+      "รองรับอัตราหัก ณ ที่จ่ายไทย 1% / 2% / 3% / 5% คิดจากฐานก่อน VAT ตามกฎหมาย พร้อมโหมดคำนวณย้อนกลับจากยอดเงินที่ต้องการรับสุทธิ",
+    category: "finance-life",
+    iconName: "Percent",
+    clientOnlyBadge: true,
+    keywords: ["หัก ณ ที่จ่าย", "WHT", "3%", "ฟรีแลนซ์", "Gross-up", "ภาษีหัก ณ ที่จ่าย"],
+    highlights: ["คิดเดินหน้า & Gross-up", "พรีเซ็ต 1%/2%/3%/5%", "คัดลอกสรุปส่งลูกค้า"],
+  },
+  {
+    id: "ecommerce-margin",
+    slug: "ecommerce-margin",
+    href: "/tools/ecommerce-margin",
+    name: "คำนวณกำไรขายของออนไลน์",
+    shortName: "กำไรขายออนไลน์",
+    tagline: "คำนวณกำไรสุทธิ Margin ROI และราคาจุดคุ้มทุนบน Shopee / Lazada / TikTok",
+    description:
+      "รวมต้นทุนสินค้า ค่าแพ็ก ค่าส่ง ค่าแอด ค่าธรรมเนียมแพลตฟอร์ม และค่าคอม Affiliate เพื่อดูว่าขายราคานี้เหลือกำไรจริงกี่บาทและจุดคุ้มทุนอยู่ที่เท่าไร",
+    category: "work-study",
+    iconName: "Store",
+    clientOnlyBadge: true,
+    keywords: ["กำไร", "Shopee", "Lazada", "TikTok Shop", "Margin", "ROI", "จุดคุ้มทุน"],
+    highlights: ["พรีเซ็ต 3 แพลตฟอร์มดัง", "หาจุดคุ้มทุน (Break-even)", "แถบสัดส่วนต้นทุนชัดเจน"],
+  },
+  {
+    id: "thai-text-tools",
+    slug: "thai-text-tools",
+    href: "/tools/thai-text-tools",
+    name: "นับคำไทย & แปลงเลขไทย–อารบิก",
+    shortName: "นับคำไทย & แปลงเลข",
+    tagline: "นับคำภาษาไทยแม่นยำด้วย Intl.Segmenter พร้อมแปลงเลขไทย–อารบิกในคลิกเดียว",
+    description:
+      "นับจำนวนคำไทย อักขระ บรรทัด และเวลาอ่าน พร้อมปุ่มแปลงเลขไทย/อารบิก ลบช่องว่างซ้ำ และสลับตัวพิมพ์ใหญ่-เล็กในเครื่อง 100%",
+    category: "work-study",
+    iconName: "Languages",
+    clientOnlyBadge: true,
+    keywords: ["นับคำไทย", "เลขไทย", "เลขอารบิก", "ลบช่องว่าง", "word count", "อักขระ"],
+    highlights: ["ตัดคำไทยแม่นยำ", "แปลงเลขไทย ⇄ อารบิก", "ล้างช่องว่างเกินในคลิกเดียว"],
+  },
+  {
+    id: "size-converter",
+    slug: "size-converter",
+    href: "/tools/size-converter",
+    name: "เทียบไซซ์เสื้อผ้า & รองเท้า",
+    shortName: "เทียบไซซ์เสื้อผ้า/รองเท้า",
+    tagline: "ตารางเทียบไซซ์รองเท้า (CM / EU / US / UK) และเสื้อผ้า XS–3XL ชัดเจน",
+    description:
+      "เลือกความยาวเท้าเป็นเซนติเมตรหรือไซซ์รองเท้าชาย/หญิงเพื่อไฮไลต์แถวที่ตรงกันทันที พร้อมตารางเทียบเสื้อผ้าหน่วยนิ้วและเซนติเมตร",
+    category: "rights-consumer",
+    iconName: "Ruler",
+    clientOnlyBadge: true,
+    keywords: ["ไซซ์รองเท้า", "ไซซ์เสื้อ", "EU US UK", "CM", "ช้อปออนไลน์", "ขนาดเสื้อผ้า"],
+    highlights: ["รองเท้าชาย/หญิง CM-EU-US-UK", "เสื้อผ้า XS–3XL นิ้ว & ซม.", "ไฮไลต์แถวที่เลือกทันที"],
+  },
+  {
+    id: "password-studio",
+    slug: "password-studio",
+    href: "/tools/password-studio",
+    name: "สร้างรหัสผ่านปลอดภัย",
+    shortName: "สร้างรหัสผ่านปลอดภัย",
+    tagline: "สุ่มรหัสผ่านด้วย Web Crypto API (ไม่มี Modulo Bias) พร้อมวัดค่า Entropy",
+    description:
+      "กำหนดความยาว 8–64 ตัว เลือกชุดอักขระ ตัดอักขระคล้ายกัน (O0Il1) พร้อมวัดค่า Entropy (bits) และระดับความปลอดภัยในเบราว์เซอร์ 100%",
+    category: "work-study",
+    iconName: "KeyRound",
+    clientOnlyBadge: true,
+    keywords: ["รหัสผ่าน", "password generator", "Entropy", "ความปลอดภัย", "สุ่มรหัส"],
+    highlights: ["Web Crypto API แท้", "วัดค่า Entropy (bits)", "ไม่ส่งรหัสออกนอกเครื่อง"],
   },
 ];
 

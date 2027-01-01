@@ -22,6 +22,12 @@ import {
   Car,
   PiggyBank,
   Banknote,
+  FileSpreadsheet,
+  Percent,
+  Store,
+  Languages,
+  Ruler,
+  KeyRound,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -51,6 +57,12 @@ const ICON_COMPONENTS: Record<
   Car,
   PiggyBank,
   Banknote,
+  FileSpreadsheet,
+  Percent,
+  Store,
+  Languages,
+  Ruler,
+  KeyRound,
 };
 
 interface ToolIconProps {
