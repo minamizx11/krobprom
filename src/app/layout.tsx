@@ -69,6 +69,9 @@ export const metadata: Metadata = {
   verification: {
     google: "kVdR0uzOUxIHUGQwCeOY99rsnVHCvX-XUDB9XBETujA",
   },
+  other: {
+    "google-adsense-account": "ca-pub-9635427268263197",
+  },
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('krobprom-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
