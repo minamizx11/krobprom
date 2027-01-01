@@ -66,6 +66,9 @@ export const metadata: Metadata = {
     description:
       "ขีดคร่อมบัตร จัดรูปติดบัตร ย่อ/เซ็น PDF ภาษี เงินเดือน ผ่อนบ้าน/รถ ใบเสนอราคา GPA และเครื่องมือชีวิตประจำวัน แบบ Client-side 100%",
   },
+  verification: {
+    google: "kVdR0uzOUxIHUGQwCeOY99rsnVHCvX-XUDB9XBETujA",
+  },
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('krobprom-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
