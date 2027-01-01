@@ -17,6 +17,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 1,
   };
 
+  const staticPages: MetadataRoute.Sitemap = [
+    "/about",
+    "/privacy",
+    "/terms",
+    "/contact",
+  ].map((path) => ({
+    url: `${BASE_URL}${path}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
+
   const toolEntries: MetadataRoute.Sitemap = TOOLS.map((tool) => ({
     url: `${BASE_URL}${tool.href}`,
     lastModified,
@@ -24,5 +36,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [homeEntry, ...toolEntries];
+  return [homeEntry, ...staticPages, ...toolEntries];
 }
