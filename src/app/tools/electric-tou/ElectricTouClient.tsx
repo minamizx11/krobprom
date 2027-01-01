@@ -9,16 +9,19 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Info,
+  Layers,
 } from "lucide-react";
 import { ToolShell } from "@/components/ToolShell";
 import { useToast } from "@/components/Toast";
-
-const DEFAULT_NORMAL_RATE = 4.2218; // ค่าเฉลี่ยอัตราปกติบ้านอยู่อาศัย (ขั้นสูงกว่า 150 หน่วย)
-const DEFAULT_TOU_ON_PEAK = 5.7982; // MEA/PEA บ้านอยู่อาศัย แรงดันต่ำกว่า 22 kV
-const DEFAULT_TOU_OFF_PEAK = 2.6369;
-const DEFAULT_FT = 0.3972;
-const DEFAULT_SERVICE_FEE = 24.62;
-const VAT_RATE = 0.07;
+import {
+  calculateElectricComparison,
+  DEFAULT_FT,
+  DEFAULT_NORMAL_FLAT_RATE,
+  DEFAULT_SERVICE_FEE,
+  DEFAULT_TOU_OFF_PEAK,
+  DEFAULT_TOU_ON_PEAK,
+  type NormalRateMode,
+} from "@/lib/electricCalc";
 
 function formatBaht(val: number): string {
   return val.toLocaleString("th-TH", {
@@ -32,76 +35,52 @@ export function ElectricTouClient() {
 
   const [monthlyUnits, setMonthlyUnits] = useState<number>(650);
   const [offPeakRatio, setOffPeakRatio] = useState<number>(65);
+  const [normalMode, setNormalMode] = useState<NormalRateMode>("progressive");
 
-  const [normalAvgRate, setNormalAvgRate] = useState<string>(String(DEFAULT_NORMAL_RATE));
-  const [touOnPeakRate, setTouOnPeakRate] = useState<string>(String(DEFAULT_TOU_ON_PEAK));
-  const [touOffPeakRate, setTouOffPeakRate] = useState<string>(String(DEFAULT_TOU_OFF_PEAK));
+  const [normalAvgRate, setNormalAvgRate] = useState<string>(
+    String(DEFAULT_NORMAL_FLAT_RATE)
+  );
+  const [touOnPeakRate, setTouOnPeakRate] = useState<string>(
+    String(DEFAULT_TOU_ON_PEAK)
+  );
+  const [touOffPeakRate, setTouOffPeakRate] = useState<string>(
+    String(DEFAULT_TOU_OFF_PEAK)
+  );
   const [ftRate, setFtRate] = useState<string>(String(DEFAULT_FT));
-  const [serviceFee, setServiceFee] = useState<string>(String(DEFAULT_SERVICE_FEE));
+  const [serviceFee, setServiceFee] = useState<string>(
+    String(DEFAULT_SERVICE_FEE)
+  );
 
-  const calc = useMemo(() => {
-    const units = Math.max(0, monthlyUnits);
-    const offRatio = Math.max(0, Math.min(100, offPeakRatio)) / 100;
-    const onRatio = 1 - offRatio;
-
-    const normalRateNum = Math.max(0, Number(normalAvgRate) || 0);
-    const onPeakNum = Math.max(0, Number(touOnPeakRate) || 0);
-    const offPeakNum = Math.max(0, Number(touOffPeakRate) || 0);
-    const ftNum = Number(ftRate) || 0;
-    const feeNum = Math.max(0, Number(serviceFee) || 0);
-
-    // Normal meter calculation
-    const normalEnergy = units * normalRateNum;
-    const normalFt = units * ftNum;
-    const normalSubtotal = normalEnergy + normalFt + feeNum;
-    const normalVat = normalSubtotal * VAT_RATE;
-    const normalTotal = normalSubtotal + normalVat;
-
-    // TOU meter calculation
-    const onPeakUnits = units * onRatio;
-    const offPeakUnits = units * offRatio;
-    const touEnergy = onPeakUnits * onPeakNum + offPeakUnits * offPeakNum;
-    const touFt = units * ftNum;
-    const touSubtotal = touEnergy + touFt + feeNum;
-    const touVat = touSubtotal * VAT_RATE;
-    const touTotal = touSubtotal + touVat;
-
-    const diffMonthly = normalTotal - touTotal; // positive = TOU is cheaper
-    const diffYearly = diffMonthly * 12;
-    const maxTotal = Math.max(normalTotal, touTotal, 1);
-
-    return {
-      onPeakUnits,
-      offPeakUnits,
-      normalEnergy,
-      normalFt,
-      normalVat,
-      normalTotal,
-      touEnergy,
-      touFt,
-      touVat,
-      touTotal,
-      feeNum,
-      diffMonthly,
-      diffYearly,
-      normalBarPct: Math.round((normalTotal / maxTotal) * 100),
-      touBarPct: Math.round((touTotal / maxTotal) * 100),
-    };
-  }, [
-    monthlyUnits,
-    offPeakRatio,
-    normalAvgRate,
-    touOnPeakRate,
-    touOffPeakRate,
-    ftRate,
-    serviceFee,
-  ]);
+  const calc = useMemo(
+    () =>
+      calculateElectricComparison({
+        monthlyUnits,
+        offPeakRatio,
+        normalMode,
+        normalFlatRate: Number(normalAvgRate) || 0,
+        touOnPeakRate: Number(touOnPeakRate) || 0,
+        touOffPeakRate: Number(touOffPeakRate) || 0,
+        ftRate: Number(ftRate) || 0,
+        serviceFee: Number(serviceFee) || 0,
+      }),
+    [
+      monthlyUnits,
+      offPeakRatio,
+      normalMode,
+      normalAvgRate,
+      touOnPeakRate,
+      touOffPeakRate,
+      ftRate,
+      serviceFee,
+    ]
+  );
 
   const touWins = calc.diffMonthly > 20;
   const normalWins = calc.diffMonthly < -20;
 
   const handleResetDefaults = () => {
-    setNormalAvgRate(String(DEFAULT_NORMAL_RATE));
+    setNormalMode("progressive");
+    setNormalAvgRate(String(DEFAULT_NORMAL_FLAT_RATE));
     setTouOnPeakRate(String(DEFAULT_TOU_ON_PEAK));
     setTouOffPeakRate(String(DEFAULT_TOU_OFF_PEAK));
     setFtRate(String(DEFAULT_FT));
@@ -113,8 +92,8 @@ export function ElectricTouClient() {
     <ToolShell
       categoryLabel="การเงิน & วางแผนชีวิต"
       title="คำนวณค่าไฟบ้าน & เปรียบเทียบมิเตอร์ TOU"
-      description="จำลองค่าไฟฟ้าบ้านรายเดือนระหว่างอัตราปกติกับมิเตอร์ TOU (Time of Use) ปรับสัดส่วนการใช้ไฟกลางคืน/วันหยุด และปรับค่า Ft เองได้ พร้อมรวม VAT 7% ครบถ้วน"
-      disclaimer="เป็นการคำนวณประมาณการจากอัตราค่าไฟฟ้าเฉลี่ยบ้านอยู่อาศัย (แรงดันต่ำกว่า 22 kV) ค่าไฟจริงอาจแตกต่างเล็กน้อยตามโครงสร้างขั้นบันไดและประกาศค่า Ft ล่าสุดของ กฟน. / กฟภ."
+      description="จำลองค่าไฟฟ้าบ้านรายเดือนระหว่างอัตราก้าวหน้าจริง (กฟน./กฟภ. ประเภท 1.1.2) กับมิเตอร์ TOU ปรับสัดส่วน Off-Peak และค่า Ft เองได้ พร้อมรวม VAT 7% ครบถ้วน"
+      disclaimer="ค่าตั้งต้นอ้างอิงโครงสร้างอัตราค่าไฟฟ้าบ้านอยู่อาศัยประเภท 1.1.2 (แรงดันต่ำกว่า 22 kV) ของ กฟน./กฟภ. คุณสามารถปรับค่า Ft และอัตราค่าไฟให้ตรงกับประกาศรอบบิลล่าสุดได้เอง"
     >
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Sliders & Editable Rates */}
@@ -228,29 +207,63 @@ export function ElectricTouClient() {
               </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="rate-normal"
-                  className="block text-xs font-semibold text-slate-600 mb-1"
+            {/* Normal Meter Mode Switcher */}
+            <div>
+              <span className="block text-xs font-semibold text-slate-600 mb-1.5">
+                โหมดคำนวณฝั่งมิเตอร์ปกติ
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNormalMode("progressive")}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    normalMode === "progressive"
+                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
+                      : "border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
                 >
-                  ค่าไฟปกติเฉลี่ย (บาท/หน่วย)
-                </label>
-                <input
-                  id="rate-normal"
-                  type="number"
-                  step="0.01"
-                  value={normalAvgRate}
-                  onChange={(e) => setNormalAvgRate(e.target.value)}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-medium focus:border-[#0F766E] focus:outline-none"
-                />
+                  อัตราก้าวหน้าจริง (กฟน./กฟภ.)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNormalMode("flat")}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                    normalMode === "flat"
+                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
+                      : "border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  กรอกอัตราเฉลี่ยเอง
+                </button>
               </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {normalMode === "flat" && (
+                <div>
+                  <label
+                    htmlFor="rate-normal"
+                    className="block text-xs font-semibold text-slate-600 mb-1"
+                  >
+                    ค่าไฟปกติเฉลี่ย (บาท/หน่วย)
+                  </label>
+                  <input
+                    id="rate-normal"
+                    type="number"
+                    step="0.01"
+                    value={normalAvgRate}
+                    onChange={(e) => setNormalAvgRate(e.target.value)}
+                    className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-medium focus:border-[#0F766E] focus:outline-none"
+                  />
+                </div>
+              )}
+
               <div>
                 <label
                   htmlFor="rate-ft"
                   className="block text-xs font-semibold text-slate-600 mb-1"
                 >
-                  ค่า Ft (บาท/หน่วย)
+                  ค่า Ft (บาท/หน่วย, รองรับติดลบ)
                 </label>
                 <input
                   id="rate-ft"
@@ -261,6 +274,24 @@ export function ElectricTouClient() {
                   className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-medium focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
+
+              <div>
+                <label
+                  htmlFor="rate-service"
+                  className="block text-xs font-semibold text-slate-600 mb-1"
+                >
+                  ค่าบริการรายเดือน (บาท)
+                </label>
+                <input
+                  id="rate-service"
+                  type="number"
+                  step="0.5"
+                  value={serviceFee}
+                  onChange={(e) => setServiceFee(e.target.value)}
+                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-medium focus:border-[#0F766E] focus:outline-none"
+                />
+              </div>
+
               <div>
                 <label
                   htmlFor="rate-onpeak"
@@ -277,6 +308,7 @@ export function ElectricTouClient() {
                   className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-medium focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
+
               <div>
                 <label
                   htmlFor="rate-offpeak"
@@ -294,27 +326,10 @@ export function ElectricTouClient() {
                 />
               </div>
             </div>
-
-            <div>
-              <label
-                htmlFor="rate-service"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
-                ค่าบริการรายเดือน (บาท)
-              </label>
-              <input
-                id="rate-service"
-                type="number"
-                step="0.5"
-                value={serviceFee}
-                onChange={(e) => setServiceFee(e.target.value)}
-                className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-medium focus:border-[#0F766E] focus:outline-none"
-              />
-            </div>
           </div>
         </div>
 
-        {/* Right: Visual Comparison Chart & Recommendation */}
+        {/* Right: Visual Comparison Chart & Breakdown */}
         <div className="lg:col-span-7 space-y-5">
           {/* Recommendation Banner */}
           <div
@@ -358,7 +373,7 @@ export function ElectricTouClient() {
             </div>
           </div>
 
-          {/* Bar Chart Comparison */}
+          {/* Bar Chart & Tables */}
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs space-y-5">
             <h3 className="text-base font-bold text-[#1E293B]">
               กราฟแท่งเปรียบเทียบค่าไฟรายเดือน (รวม Ft + ค่าบริการ + VAT 7%)
@@ -369,7 +384,8 @@ export function ElectricTouClient() {
               <div>
                 <div className="flex items-baseline justify-between mb-2">
                   <span className="text-sm font-semibold text-[#1E293B]">
-                    มิเตอร์อัตราปกติ
+                    มิเตอร์อัตราปกติ (
+                    {normalMode === "progressive" ? "ขั้นบันไดจริง" : "อัตราเฉลี่ย"})
                   </span>
                   <span className="text-lg font-bold text-slate-700">
                     {formatBaht(calc.normalTotal)} บาท
@@ -413,6 +429,35 @@ export function ElectricTouClient() {
                 </div>
               </div>
             </div>
+
+            {/* Progressive Tier Breakdown (when in progressive mode) */}
+            {normalMode === "progressive" && (
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#1E293B]">
+                  <Layers className="h-4 w-4 text-[#0F766E]" />
+                  <span>รายละเอียดการคิดค่าพลังงานแบบขั้นบันได (มิเตอร์ปกติ)</span>
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  {calc.normalTiers.map((tier) => (
+                    <div
+                      key={tier.id}
+                      className="flex flex-wrap items-center justify-between gap-2 text-slate-600"
+                    >
+                      <span>
+                        {tier.label} ×{" "}
+                        <strong className="text-[#1E293B]">
+                          {tier.units.toLocaleString("th-TH")} หน่วย
+                        </strong>{" "}
+                        (@ {tier.rate.toFixed(4)} บ.)
+                      </span>
+                      <span className="font-semibold text-[#1E293B]">
+                        {formatBaht(tier.cost)} บาท
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Detailed Breakdown Table */}
             <div className="overflow-x-auto border-t border-[#E2E8F0] pt-4">

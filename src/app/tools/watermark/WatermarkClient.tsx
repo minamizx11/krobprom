@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Image as ImageIcon,
   Check,
+  FileImage,
 } from "lucide-react";
 import { ToolShell } from "@/components/ToolShell";
 import { useToast } from "@/components/Toast";
@@ -20,7 +21,11 @@ const PURPOSE_PRESETS = [
   "ใช้สำหรับเช่าหอพักเท่านั้น",
 ];
 
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
+
 type InkColor = "black" | "navy" | "red";
+type ExportFormat = "jpeg" | "png";
 
 const INK_COLORS: Record<InkColor, { label: string; rgb: string; hex: string }> = {
   black: { label: "ดำเข้ม", rgb: "15, 23, 42", hex: "#0F172A" },
@@ -50,8 +55,14 @@ function getTodayThaiDate(): string {
   return `${day} ${month} ${buddhistYear}`;
 }
 
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(0)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
+}
+
 function drawSampleThaiIdCard(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  // Card background gradient
   const grad = ctx.createLinearGradient(0, 0, w, h);
   grad.addColorStop(0, "#E0F2FE");
   grad.addColorStop(0.5, "#F0FDFA");
@@ -59,7 +70,6 @@ function drawSampleThaiIdCard(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle decorative guilloche rings
   ctx.save();
   ctx.strokeStyle = "rgba(15, 118, 110, 0.08)";
   ctx.lineWidth = 2;
@@ -70,16 +80,13 @@ function drawSampleThaiIdCard(ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
   ctx.restore();
 
-  // Outer border
   ctx.strokeStyle = "#94A3B8";
   ctx.lineWidth = 6;
   ctx.strokeRect(18, 18, w - 36, h - 36);
 
-  // Top header band
   ctx.fillStyle = "#0F766E";
   ctx.fillRect(18, 18, w - 36, 96);
 
-  // Emblem circle placeholder
   ctx.fillStyle = "#F0FDFA";
   ctx.beginPath();
   ctx.arc(92, 66, 30, 0, Math.PI * 2);
@@ -90,16 +97,18 @@ function drawSampleThaiIdCard(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.textBaseline = "middle";
   ctx.fillText("ตัวอย่าง", 92, 66);
 
-  // Header text
   ctx.fillStyle = "#FFFFFF";
   ctx.textAlign = "left";
   ctx.font = "bold 32px sans-serif";
   ctx.fillText("บัตรตัวอย่างสำหรับทดสอบระบบ (SAMPLE ID CARD)", 142, 54);
   ctx.font = "18px sans-serif";
   ctx.fillStyle = "#CCFBF1";
-  ctx.fillText("ไม่ใช่บัตรประจำตัวประชาชนจริง — ใช้เพื่อทดสอบลายน้ำใน KrobProm เท่านั้น", 142, 86);
+  ctx.fillText(
+    "ไม่ใช่บัตรประจำตัวประชาชนจริง — ใช้เพื่อทดสอบลายน้ำใน KrobProm เท่านั้น",
+    142,
+    86
+  );
 
-  // Simulated chip
   ctx.fillStyle = "#F59E0B";
   ctx.fillRect(72, 165, 115, 86);
   ctx.strokeStyle = "#B45309";
@@ -116,12 +125,10 @@ function drawSampleThaiIdCard(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.lineTo(145, 251);
   ctx.stroke();
 
-  // Simulated ID number
   ctx.fillStyle = "#0F172A";
   ctx.font = "bold 30px monospace";
   ctx.fillText("เลขประจำตัวตัวอย่าง  0-0000-00000-00-0", 225, 185);
 
-  // Simulated personal fields
   ctx.font = "bold 26px sans-serif";
   ctx.fillStyle = "#1E293B";
   ctx.fillText("ชื่อตัวและชื่อสกุล   นายครบพร้อม ใจดี (สมมติ)", 225, 250);
@@ -131,22 +138,23 @@ function drawSampleThaiIdCard(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.fillText("Name   Mr. Krobprom Jaidee (Demo)", 225, 295);
   ctx.fillText("เกิดวันที่   1 ม.ค. 2535   (Date of Birth: 1 Jan 1992)", 225, 345);
   ctx.fillText("ศาสนา   -    หมู่โลหิต   -", 225, 390);
-  ctx.fillText("ที่อยู่   99/9 ถนนตัวอย่าง แขวงทดสอบ เขตจำลอง กรุงเทพมหานคร", 72, 460);
+  ctx.fillText(
+    "ที่อยู่   99/9 ถนนตัวอย่าง แขวงทดสอบ เขตจำลอง กรุงเทพมหานคร",
+    72,
+    460
+  );
 
-  // Bottom dates
   ctx.font = "19px sans-serif";
   ctx.fillStyle = "#475569";
   ctx.fillText("วันออกบัตร: 1 ม.ค. 2566", 72, 540);
   ctx.fillText("วันหมดอายุ: 31 ธ.ค. 2574", 360, 540);
 
-  // Photo box on right
   ctx.fillStyle = "#CBD5E1";
   ctx.fillRect(w - 260, 210, 195, 245);
   ctx.strokeStyle = "#64748B";
   ctx.lineWidth = 2;
   ctx.strokeRect(w - 260, 210, 195, 245);
 
-  // Silhouette inside photo box
   ctx.fillStyle = "#64748B";
   ctx.beginPath();
   ctx.arc(w - 162, 300, 42, 0, Math.PI * 2);
@@ -160,7 +168,6 @@ function drawSampleThaiIdCard(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.textAlign = "center";
   ctx.fillText("ภาพตัวอย่าง", w - 162, 480);
 
-  // Footer note on sample card
   ctx.fillStyle = "#64748B";
   ctx.font = "16px sans-serif";
   ctx.textAlign = "left";
@@ -177,12 +184,24 @@ export function WatermarkClient() {
 
   const [purpose, setPurpose] = useState<string>(PURPOSE_PRESETS[0]);
   const [certifierName, setCertifierName] = useState<string>("นายครบพร้อม ใจดี");
-  const [thaiDate, setThaiDate] = useState<string>("1 มกราคม 2570");
+  const [thaiDate, setThaiDate] = useState<string>("");
   const [includeCertifiedCopy, setIncludeCertifiedCopy] = useState<boolean>(true);
   const [opacity, setOpacity] = useState<number>(68);
   const [grayscale, setGrayscale] = useState<boolean>(false);
   const [inkColor, setInkColor] = useState<InkColor>("black");
   const [showDoubleLines, setShowDoubleLines] = useState<boolean>(true);
+
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("jpeg");
+  const [jpgQuality, setJpgQuality] = useState<number>(82);
+  const [estimatedBytes, setEstimatedBytes] = useState<number | null>(null);
+
+  // Auto-populate today's Thai date on client mount without hydration mismatch
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      setThaiDate((prev) => (prev === "" ? getTodayThaiDate() : prev));
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
 
   const renderCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -202,6 +221,10 @@ export function WatermarkClient() {
 
     canvas.width = width;
     canvas.height = height;
+
+    // Fill white background first (important when exporting JPEG from transparent PNGs)
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, width, height);
 
     // 1. Draw base card or uploaded image
     ctx.save();
@@ -228,13 +251,13 @@ export function WatermarkClient() {
     ctx.rotate((-24 * Math.PI) / 180);
 
     const diagonalLength = Math.hypot(width, height) * 0.85;
+    const maxTextWidth = diagonalLength * 0.72;
     const bandHalfHeight = 98 * scaleFactor;
 
     if (showDoubleLines) {
       ctx.strokeStyle = `rgba(${colorRgb}, ${alpha})`;
       ctx.lineWidth = Math.max(3, 5 * scaleFactor);
 
-      // Top double parallel lines
       ctx.beginPath();
       ctx.moveTo(-diagonalLength / 2, -bandHalfHeight);
       ctx.lineTo(diagonalLength / 2, -bandHalfHeight);
@@ -242,7 +265,6 @@ export function WatermarkClient() {
       ctx.lineTo(diagonalLength / 2, -bandHalfHeight - 10 * scaleFactor);
       ctx.stroke();
 
-      // Bottom double parallel lines
       ctx.beginPath();
       ctx.moveTo(-diagonalLength / 2, bandHalfHeight);
       ctx.lineTo(diagonalLength / 2, bandHalfHeight);
@@ -251,7 +273,7 @@ export function WatermarkClient() {
       ctx.stroke();
     }
 
-    // Subtle translucent highlight band behind text for readability
+    // Translucent band behind text
     ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.45, alpha * 0.4)})`;
     ctx.fillRect(
       -diagonalLength / 2,
@@ -264,37 +286,39 @@ export function WatermarkClient() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    // Main Purpose Text
+    // Main Purpose Text (bounded by maxTextWidth)
     const mainFontSize = Math.round(38 * scaleFactor);
     ctx.font = `700 ${mainFontSize}px "IBM Plex Sans Thai", "Inter", sans-serif`;
-    ctx.fillText(purpose.trim() || "ใช้สำหรับยื่นเอกสารเท่านั้น", 0, -28 * scaleFactor);
+    const mainText = purpose.trim() || "ใช้สำหรับยื่นเอกสารเท่านั้น";
+    ctx.fillText(mainText, 0, -28 * scaleFactor, maxTextWidth);
 
-    // Certified copy + Date + Name
+    // Certified copy + Date (bounded by maxTextWidth)
     const subFontSize = Math.round(24 * scaleFactor);
     ctx.font = `600 ${subFontSize}px "IBM Plex Sans Thai", "Inter", sans-serif`;
-    const certifiedPrefix = includeCertifiedCopy ? "สำเนาถูกต้อง  •  " : "";
+    const certifiedPrefix = includeCertifiedCopy ? "สำเนาถูกต้อง" : "";
     const datePart = thaiDate.trim() ? `วันที่ ${thaiDate.trim()}` : "";
-    ctx.fillText(`${certifiedPrefix}${datePart}`, 0, 22 * scaleFactor);
+    const subLine = [certifiedPrefix, datePart].filter(Boolean).join("  •  ");
+    if (subLine) {
+      ctx.fillText(subLine, 0, 22 * scaleFactor, maxTextWidth);
+    }
 
+    // Certifier Name (bounded by maxTextWidth)
     if (certifierName.trim()) {
       const nameFontSize = Math.round(22 * scaleFactor);
       ctx.font = `600 ${nameFontSize}px "IBM Plex Sans Thai", "Inter", sans-serif`;
-      ctx.fillText(`ลงชื่อ (${certifierName.trim()})`, 0, 62 * scaleFactor);
+      ctx.fillText(
+        `ลงชื่อ (${certifierName.trim()})`,
+        0,
+        62 * scaleFactor,
+        maxTextWidth
+      );
     }
 
-    // Repeating faint corner micro-watermarks for extra anti-misuse protection
+    // Micro-watermarks (bounded by maxTextWidth)
     ctx.fillStyle = `rgba(${colorRgb}, ${alpha * 0.22})`;
     ctx.font = `600 ${Math.round(18 * scaleFactor)}px "IBM Plex Sans Thai", sans-serif`;
-    ctx.fillText(
-      purpose.trim() || "ใช้สำหรับยื่นเอกสารเท่านั้น",
-      0,
-      -bandHalfHeight - 52 * scaleFactor
-    );
-    ctx.fillText(
-      purpose.trim() || "ใช้สำหรับยื่นเอกสารเท่านั้น",
-      0,
-      bandHalfHeight + 54 * scaleFactor
-    );
+    ctx.fillText(mainText, 0, -bandHalfHeight - 52 * scaleFactor, maxTextWidth);
+    ctx.fillText(mainText, 0, bandHalfHeight + 54 * scaleFactor, maxTextWidth);
 
     ctx.restore();
   }, [
@@ -309,33 +333,70 @@ export function WatermarkClient() {
     showDoubleLines,
   ]);
 
+  // Re-render canvas and calculate real output file size via toBlob
   useEffect(() => {
     renderCanvas();
-  }, [renderCanvas]);
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    let cancelled = false;
+    const mimeType = exportFormat === "jpeg" ? "image/jpeg" : "image/png";
+    const quality = exportFormat === "jpeg" ? jpgQuality / 100 : undefined;
+
+    canvas.toBlob(
+      (blob) => {
+        if (!cancelled) {
+          setEstimatedBytes(blob ? blob.size : null);
+        }
+      },
+      mimeType,
+      quality
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [renderCanvas, exportFormat, jpgQuality]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      showToast("กรุณาเลือกไฟล์รูปภาพ (JPG, PNG, WebP) เท่านั้น", "warning");
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      showToast(
+        "รองรับเฉพาะไฟล์รูปภาพ JPG, PNG หรือ WebP เท่านั้น (ไม่รองรับ SVG)",
+        "warning"
+      );
+      e.target.value = "";
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new window.Image();
-      img.onload = () => {
-        setUploadedImage(img);
-        setFileName(file.name);
-        showToast("โหลดรูปภาพในเบราว์เซอร์เรียบร้อย (ไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์)", "success");
-      };
-      img.onerror = () => {
-        showToast("ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาลองไฟล์อื่น", "warning");
-      };
-      img.src = String(reader.result);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      showToast(
+        "ขนาดไฟล์เกิน 15 MB กรุณาเลือกรูปภาพที่มีขนาดเล็กลง",
+        "warning"
+      );
+      e.target.value = "";
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      setUploadedImage(img);
+      setFileName(file.name);
+      showToast(
+        "โหลดรูปภาพในเบราว์เซอร์เรียบร้อย (ไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์)",
+        "success"
+      );
     };
-    reader.readAsDataURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      showToast("ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาลองไฟล์อื่น", "warning");
+    };
+    img.src = objectUrl;
   };
 
   const handleResetToSample = () => {
@@ -347,21 +408,38 @@ export function WatermarkClient() {
     showToast("สลับกลับเป็นบัตรตัวอย่างสำหรับทดสอบแล้ว", "info");
   };
 
-  const handleDownloadPng = () => {
+  const handleDownload = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    try {
-      const dataUrl = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      const safeStamp = new Date().toISOString().slice(0, 10);
-      link.download = `krobprom-watermark-${safeStamp}.png`;
-      link.href = dataUrl;
-      link.click();
-      showToast("ดาวน์โหลดไฟล์ PNG สำเร็จแล้ว!", "success");
-    } catch {
-      showToast("ไม่สามารถสร้างไฟล์ดาวน์โหลดได้ กรุณาลองใหม่อีกครั้ง", "warning");
-    }
+
+    const mimeType = exportFormat === "jpeg" ? "image/jpeg" : "image/png";
+    const ext = exportFormat === "jpeg" ? "jpg" : "png";
+    const quality = exportFormat === "jpeg" ? jpgQuality / 100 : undefined;
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          showToast("ไม่สามารถสร้างไฟล์ดาวน์โหลดได้ กรุณาลองใหม่อีกครั้ง", "warning");
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const safeStamp = new Date().toISOString().slice(0, 10);
+        link.download = `krobprom-watermark-${safeStamp}.${ext}`;
+        link.href = url;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(
+          `ดาวน์โหลดไฟล์ ${ext.toUpperCase()} (${formatFileSize(blob.size)}) สำเร็จแล้ว!`,
+          "success"
+        );
+      },
+      mimeType,
+      quality
+    );
   };
+
+  const isUnder1MB = estimatedBytes !== null && estimatedBytes <= 1024 * 1024;
 
   return (
     <ToolShell
@@ -397,12 +475,34 @@ export function WatermarkClient() {
               />
             </div>
 
+            {/* Real-time estimated file size bar */}
+            {estimatedBytes !== null && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 text-slate-600 font-medium">
+                  <FileImage className="h-3.5 w-3.5 text-[#0F766E]" />
+                  ขนาดไฟล์ส่งออกโดยประมาณ ({exportFormat.toUpperCase()}):
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold ${
+                    isUnder1MB
+                      ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
+                      : "bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]"
+                  }`}
+                >
+                  {formatFileSize(estimatedBytes)}
+                  <span className="font-medium">
+                    {isUnder1MB ? "• ผ่านเกณฑ์เว็บทั่วไป" : "• ไฟล์ใหญ่กว่า 1 MB"}
+                  </span>
+                </span>
+              </div>
+            )}
+
             {/* Action bar under canvas */}
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
                 className="hidden"
                 id="watermark-file-upload"
@@ -428,11 +528,11 @@ export function WatermarkClient() {
 
               <button
                 type="button"
-                onClick={handleDownloadPng}
+                onClick={handleDownload}
                 className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#115E59] transition-colors cursor-pointer"
               >
                 <Download className="h-4 w-4" />
-                ดาวน์โหลด PNG ทันที
+                ดาวน์โหลด {exportFormat.toUpperCase()} ทันที
               </button>
             </div>
           </div>
@@ -444,7 +544,7 @@ export function WatermarkClient() {
             <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
               <SlidersHorizontal className="h-4 w-4 text-[#0F766E]" />
               <h2 className="text-base font-bold text-[#1E293B]">
-                ตั้งค่าข้อความและลายน้ำ
+                ตั้งค่าข้อความ ลายน้ำ และไฟล์ส่งออก
               </h2>
             </div>
 
@@ -537,6 +637,7 @@ export function WatermarkClient() {
                   value={thaiDate}
                   onChange={(e) => setThaiDate(e.target.value)}
                   maxLength={40}
+                  placeholder="เช่น 1 มกราคม 2570"
                   className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#1E293B] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
                 />
               </div>
@@ -587,6 +688,62 @@ export function WatermarkClient() {
                   );
                 })}
               </div>
+            </div>
+
+            {/* Export Format & JPG Quality */}
+            <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
+              <span className="block text-xs font-semibold text-slate-600">
+                รูปแบบไฟล์ดาวน์โหลด
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExportFormat("jpeg")}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${
+                    exportFormat === "jpeg"
+                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
+                      : "border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="block text-xs font-bold">JPG (แนะนำ)</span>
+                  <span className="block text-[10px] opacity-80">
+                    ไฟล์เล็กผ่านเว็บราชการ
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExportFormat("png")}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${
+                    exportFormat === "png"
+                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
+                      : "border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="block text-xs font-bold">PNG</span>
+                  <span className="block text-[10px] opacity-80">
+                    คมชัดสูงสุด (ไฟล์ใหญ่กว่า)
+                  </span>
+                </button>
+              </div>
+
+              {exportFormat === "jpeg" && (
+                <div>
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
+                    <label htmlFor="wm-jpg-quality">คุณภาพไฟล์ JPG</label>
+                    <span className="text-[#0F766E]">{jpgQuality}%</span>
+                  </div>
+                  <input
+                    id="wm-jpg-quality"
+                    type="range"
+                    min={50}
+                    max={95}
+                    step={1}
+                    value={jpgQuality}
+                    onChange={(e) => setJpgQuality(Number(e.target.value))}
+                    className="w-full cursor-pointer"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Toggles */}
@@ -640,7 +797,7 @@ export function WatermarkClient() {
             <div className="rounded-xl bg-[#F0FDFA] border border-[#99F6E4] p-3 text-xs text-[#0F766E] flex items-start gap-2">
               <Check className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
-                ไฟล์ PNG ที่ดาวน์โหลดจะสร้างจากเบราว์เซอร์ของคุณโดยตรง ไม่มีลายน้ำโฆษณาของเว็บ
+                ไฟล์ที่ดาวน์โหลดสร้างจากเบราว์เซอร์ของคุณโดยตรง ไม่มีลายน้ำโฆษณาของเว็บ และรองรับเฉพาะรูป JPG/PNG/WebP ไม่เกิน 15 MB
               </span>
             </div>
           </div>

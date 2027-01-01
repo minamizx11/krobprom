@@ -12,7 +12,12 @@ import {
   FileWarning,
   RotateCcw,
 } from "lucide-react";
-import { OFFICIAL_VERIFICATION_LINKS, SCAM_RULES } from "@/data/scamRules";
+import {
+  IMPERSONATED_AGENCIES,
+  OFFICIAL_VERIFICATION_LINKS,
+  SCAM_RULES,
+  URL_SHORTENER_HOSTS,
+} from "@/data/scamRules";
 import { ToolShell } from "@/components/ToolShell";
 import { useToast } from "@/components/Toast";
 
@@ -48,6 +53,43 @@ function validateThai13DigitChecksum(raw: string): {
   };
 }
 
+function analyzeLinksInText(text: string): {
+  officialGoThLinks: string[];
+  suspiciousLinks: string[];
+} {
+  const urlRegex =
+    /(?:https?:\/\/|www\.)[^\s<>"')]+|\b(?:bit\.ly|tinyurl\.com|shorturl\.at|rb\.gy|is\.gd|cutt\.ly|rebrand\.ly|t\.ly|line\.me)\/[^\s<>"')]+/gi;
+  const rawMatches = text.match(urlRegex) ?? [];
+
+  const officialGoThLinks: string[] = [];
+  const suspiciousLinks: string[] = [];
+
+  for (const raw of rawMatches) {
+    const cleaned = raw.replace(/[.,;:!?]+$/, "");
+    const withProtocol = /^https?:\/\//i.test(cleaned)
+      ? cleaned
+      : `https://${cleaned}`;
+
+    try {
+      const parsed = new URL(withProtocol);
+      const host = parsed.hostname.toLowerCase();
+      const isShortener = URL_SHORTENER_HOSTS.some(
+        (shortHost) => host === shortHost || host.endsWith(`.${shortHost}`)
+      );
+
+      if (!isShortener && host.endsWith(".go.th") && host.length > 6) {
+        officialGoThLinks.push(cleaned);
+      } else {
+        suspiciousLinks.push(cleaned);
+      }
+    } catch {
+      suspiciousLinks.push(cleaned);
+    }
+  }
+
+  return { officialGoThLinks, suspiciousLinks };
+}
+
 export function ScamCheckClient() {
   const { showToast } = useToast();
 
@@ -59,9 +101,18 @@ export function ScamCheckClient() {
   const [messageText, setMessageText] = useState<string>("");
 
   const scanResult = useMemo(() => {
-    const normalized = messageText.trim().toLowerCase();
+    const trimmed = messageText.trim();
+    const normalized = trimmed.toLowerCase();
     if (!normalized) {
-      return { matches: [], score: 0, level: "idle" as const };
+      return {
+        matches: [],
+        matchedAgencies: [] as string[],
+        agencyImpersonationFlagged: false,
+        officialGoThLinks: [] as string[],
+        suspiciousLinks: [] as string[],
+        score: 0,
+        level: "idle" as const,
+      };
     }
 
     const matches = SCAM_RULES.map((rule) => {
@@ -71,13 +122,20 @@ export function ScamCheckClient() {
       return { rule, hitKeywords };
     }).filter((m) => m.hitKeywords.length > 0);
 
-    // Extra check for raw URLs
-    const hasLink = /(https?:\/\/|www\.|line\.me|bit\.ly|tinyurl)/i.test(
-      normalized
+    const { officialGoThLinks, suspiciousLinks } = analyzeLinksInText(trimmed);
+
+    const matchedAgencies = IMPERSONATED_AGENCIES.filter((agency) =>
+      normalized.includes(agency.toLowerCase())
     );
 
+    const hasOtherRiskSignal = matches.length > 0 || suspiciousLinks.length > 0;
+    const agencyImpersonationFlagged =
+      matchedAgencies.length > 0 && hasOtherRiskSignal;
+
     const rawScore =
-      matches.reduce((sum, m) => sum + m.rule.weight, 0) + (hasLink ? 15 : 0);
+      matches.reduce((sum, m) => sum + m.rule.weight, 0) +
+      (suspiciousLinks.length > 0 ? 15 : 0) +
+      (agencyImpersonationFlagged ? 20 : 0);
     const score = Math.min(100, rawScore);
 
     const level =
@@ -87,7 +145,15 @@ export function ScamCheckClient() {
           ? ("medium" as const)
           : ("low" as const);
 
-    return { matches, score, level, hasLink };
+    return {
+      matches,
+      matchedAgencies,
+      agencyImpersonationFlagged,
+      officialGoThLinks,
+      suspiciousLinks,
+      score,
+      level,
+    };
   }, [messageText]);
 
   const handleLoadSampleSms = () => {
@@ -269,8 +335,47 @@ export function ScamCheckClient() {
                   </div>
                 </div>
 
-                {scanResult.matches.length > 0 && (
+                {(scanResult.matches.length > 0 ||
+                  scanResult.agencyImpersonationFlagged ||
+                  scanResult.suspiciousLinks.length > 0) && (
                   <div className="space-y-2">
+                    {scanResult.agencyImpersonationFlagged && (
+                      <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/70 p-3.5 text-xs space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 font-bold text-[#B45309]">
+                            <AlertTriangle className="h-3.5 w-3.5" />
+                            พบการอ้างชื่อหน่วยงานรัฐร่วมกับสัญญาณเสี่ยง
+                          </span>
+                        </div>
+                        <p className="font-semibold text-amber-950">
+                          หน่วยงานที่ถูกอ้างถึง:{" "}
+                          {scanResult.matchedAgencies
+                            .map((a) => `“${a}”`)
+                            .join(", ")}
+                        </p>
+                        <p className="text-amber-950/80 leading-relaxed">
+                          มิจฉาชีพมักแอบอ้างชื่อหน่วยงานรัฐร่วมกับคำเร่งรัด ข่มขู่ หรือแนบลิงก์แปลกปลอม
+                          ควรโทรตรวจสอบกับเบอร์ทางการของหน่วยงานโดยตรง
+                        </p>
+                      </div>
+                    )}
+
+                    {scanResult.suspiciousLinks.length > 0 && (
+                      <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/70 p-3.5 text-xs space-y-1.5">
+                        <span className="inline-flex items-center gap-1 font-bold text-[#B45309]">
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                          พบลิงก์ย่อหรือลิงก์ที่ไม่ใช่โดเมนทางการ (.go.th)
+                        </span>
+                        <p className="font-mono text-[11px] text-amber-950 break-all">
+                          {scanResult.suspiciousLinks.join(", ")}
+                        </p>
+                        <p className="text-amber-950/80 leading-relaxed">
+                          หลีกเลี่ยงการกดลิงก์ย่อหรือลิงก์ที่ส่งผ่าน SMS/แชต
+                          หากต้องทำธุรกรรมให้พิมพ์ชื่อเว็บไซต์ทางการด้วยตนเอง
+                        </p>
+                      </div>
+                    )}
+
                     {scanResult.matches.map(({ rule, hitKeywords }) => (
                       <div
                         key={rule.id}
@@ -293,6 +398,28 @@ export function ScamCheckClient() {
                     ))}
                   </div>
                 )}
+
+                {scanResult.level === "low" &&
+                  (scanResult.matchedAgencies.length > 0 ||
+                    scanResult.officialGoThLinks.length > 0) && (
+                    <div className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA]/60 p-3 text-xs text-[#115E59] space-y-1">
+                      {scanResult.matchedAgencies.length > 0 && (
+                        <p>
+                          พบการกล่าวถึงหน่วยงาน ({scanResult.matchedAgencies.join(", ")})
+                          โดยไม่พบคำเร่งรัด ข่มขู่ ขอ OTP หรือลิงก์แปลกปลอมร่วมด้วย
+                        </p>
+                      )}
+                      {scanResult.officialGoThLinks.length > 0 && (
+                        <p>
+                          พบเฉพาะลิงก์โดเมนทางการ (.go.th):{" "}
+                          <span className="font-mono">
+                            {scanResult.officialGoThLinks.join(", ")}
+                          </span>{" "}
+                          (ไม่นับเป็นลิงก์ต้องสงสัย)
+                        </p>
+                      )}
+                    </div>
+                  )}
               </div>
             )}
           </div>
