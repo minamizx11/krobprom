@@ -40,6 +40,16 @@ import {
   ChefHat,
   Dices,
   Timer,
+  Crop,
+  EyeOff,
+  GalleryVerticalEnd,
+  FlipHorizontal2,
+  Hash,
+  Stamp,
+  RotateCw,
+  FileImage,
+  Pipette,
+  AppWindow,
 } from "lucide-react";
 import type { ToolItem } from "@/data/tools";
 
@@ -87,6 +97,16 @@ const ICON_COMPONENTS: Record<
   ChefHat,
   Dices,
   Timer,
+  Crop,
+  EyeOff,
+  GalleryVerticalEnd,
+  FlipHorizontal2,
+  Hash,
+  Stamp,
+  RotateCw,
+  FileImage,
+  Pipette,
+  AppWindow,
 };
 
 interface ToolIconProps {

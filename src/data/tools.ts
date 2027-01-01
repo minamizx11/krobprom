@@ -61,7 +61,17 @@ export interface ToolItem {
     | "HeartPulse"
     | "ChefHat"
     | "Dices"
-    | "Timer";
+    | "Timer"
+    | "Crop"
+    | "EyeOff"
+    | "GalleryVerticalEnd"
+    | "FlipHorizontal2"
+    | "Hash"
+    | "Stamp"
+    | "RotateCw"
+    | "FileImage"
+    | "Pipette"
+    | "AppWindow";
   clientOnlyBadge?: boolean;
   keywords: string[];
   highlights: string[];
@@ -780,6 +790,156 @@ export const TOOLS: ToolItem[] = [
     clientOnlyBadge: true,
     keywords: ["Pomodoro", "จับเวลา", "โฟกัส", "อ่านหนังสือ", "ทำงาน", "Task"],
     highlights: ["ปรับเวลาโฟกัส/พักได้", "เสียง Web Audio Offline", "รายการ Task ในเครื่อง"],
+  },
+  {
+    id: "image-cropper",
+    slug: "image-cropper",
+    href: "/tools/image-cropper",
+    name: "ครอบรูปตามสัดส่วนโซเชียล",
+    shortName: "ครอบรูปโซเชียล",
+    tagline: "ครอปรูป 1:1, 4:5, 16:9, 9:16, 3:2 หรืออิสระ ปรับซูม/เลื่อนตำแหน่งในเครื่อง",
+    description:
+      "เลือกสัดส่วนภาพสำหรับ IG, Facebook, YouTube, TikTok หรือปรับอิสระ ซูมและเลื่อนตำแหน่งบน Canvas แล้วส่งออก PNG / JPG / WebP ทันที",
+    category: "media-files",
+    iconName: "Crop",
+    clientOnlyBadge: true,
+    keywords: ["ครอปรูป", "ครอบรูป", "crop", "1:1", "4:5", "16:9", "9:16", "โซเชียล"],
+    highlights: ["พรีเซ็ต 1:1 / 4:5 / 16:9 / 9:16", "ซูม & เลื่อนตำแหน่งได้", "ส่งออก PNG/JPG/WebP"],
+  },
+  {
+    id: "image-blur",
+    slug: "image-blur",
+    href: "/tools/image-blur",
+    name: "เบลอ / เซ็นเซอร์จุดสำคัญบนรูป",
+    shortName: "เบลอ / เซ็นเซอร์รูป",
+    tagline: "ลากกรอบทำโมเสก (Pixelate) หรือเบลอปิดหน้า ทะเบียนรถ และเลขบัตรก่อนแชร์",
+    description:
+      "ลากเมาส์หรือนิ้วเพื่อเซ็นเซอร์จุดสำคัญบนภาพ รองรับทั้งแบบโมเสกและเบลอ มีปุ่ม Undo / ล้างทั้งหมด และดาวน์โหลดในเบราว์เซอร์ 100%",
+    category: "media-files",
+    iconName: "EyeOff",
+    clientOnlyBadge: true,
+    keywords: ["เบลอรูป", "เซ็นเซอร์", "โมเสก", "pixelate", "ปิดหน้า", "ทะเบียนรถ", "ปิดเลขบัตร"],
+    highlights: ["ลากกรอบด้วยเมาส์/นิ้ว", "เลือกโมเสกหรือเบลอได้", "Undo & ล้างทั้งหมดได้"],
+  },
+  {
+    id: "image-stitch",
+    slug: "image-stitch",
+    href: "/tools/image-stitch",
+    name: "ต่อรูปแนวตั้ง – แนวนอน",
+    shortName: "ต่อรูปแนวตั้ง/แนวนอน",
+    tagline: "รวมสลิป แชต หรือหลายภาพเป็นรูปยาวใบเดียว ปรับระยะห่างและสีพื้นหลังได้",
+    description:
+      "เลือกหลายรูปจัดเรียงลำดับขึ้น-ลง ต่อแนวตั้งหรือแนวนอนอัตโนมัติ ปรับระยะห่าง (gap) และสีพื้นหลัง ส่งออก PNG/JPG ในเครื่อง 100%",
+    category: "media-files",
+    iconName: "GalleryVerticalEnd",
+    clientOnlyBadge: true,
+    keywords: ["ต่อรูป", "รวมรูป", "รวมสลิป", "ต่อแชต", "stitch", "แนวตั้ง", "แนวนอน"],
+    highlights: ["ต่อแนวตั้ง / แนวนอน", "ปรับระยะห่าง & พื้นหลัง", "เหมาะรวมสลิปและแชต"],
+  },
+  {
+    id: "image-transform",
+    slug: "image-transform",
+    href: "/tools/image-transform",
+    name: "หมุน พลิก & ย่อขนาดรูป",
+    shortName: "หมุน พลิก & ย่อรูป",
+    tagline: "หมุนซ้าย/ขวา 90° พลิกภาพ และย่อขนาดพิกเซลพร้อมเทียบขนาดไฟล์ก่อน-หลัง",
+    description:
+      "หมุนภาพ 90 องศา พลิกแนวนอน/แนวตั้ง และกำหนดความกว้าง-สูงแบบล็อกสัดส่วน พร้อมแสดงขนาดไฟล์ก่อนและหลังแบบเรียลไทม์",
+    category: "media-files",
+    iconName: "FlipHorizontal2",
+    clientOnlyBadge: true,
+    keywords: ["หมุนรูป", "พลิกรูป", "ย่อขนาดรูป", "rotate", "flip", "resize"],
+    highlights: ["หมุน 90° & พลิกซ้าย-ขวา/บน-ล่าง", "ล็อกสัดส่วนอัตโนมัติ", "เทียบขนาดไฟล์ก่อน-หลัง"],
+  },
+  {
+    id: "pdf-page-numbers",
+    slug: "pdf-page-numbers",
+    href: "/tools/pdf-page-numbers",
+    name: "ใส่เลขหน้า PDF อัตโนมัติ",
+    shortName: "ใส่เลขหน้า PDF",
+    tagline: "วางเลขหน้า 6 ตำแหน่ง รองรับภาษาไทย 'หน้า 1' ข้ามหน้าปก และตั้งเลขเริ่มต้น",
+    description:
+      "ใส่เลขหน้าเอกสาร PDF ด้วย pdf-lib เลือกตำแหน่งบน/ล่าง ซ้าย/กลาง/ขวา รองรับข้อความไทย 'หน้า 1' แบบไม่เพี้ยน และข้ามหน้าปกได้",
+    category: "media-files",
+    iconName: "Hash",
+    clientOnlyBadge: true,
+    keywords: ["ใส่เลขหน้า PDF", "เลขหน้า", "page number", "รายงาน", "เอกสาร PDF"],
+    highlights: ["รองรับภาษาไทย 'หน้า 1'", "วางได้ 6 ตำแหน่ง", "ข้ามหน้าปกได้"],
+  },
+  {
+    id: "pdf-watermark",
+    slug: "pdf-watermark",
+    href: "/tools/pdf-watermark",
+    name: "คาดลายน้ำ PDF ทั้งไฟล์",
+    shortName: "ลายน้ำ PDF ทั้งไฟล์",
+    tagline: "คาดข้อความลายน้ำภาษาไทย/อังกฤษทุกหน้า ปรับขนาด สี ความเข้ม และมุมเอียง",
+    description:
+      "วาดข้อความลายน้ำความละเอียดสูงรองรับภาษาไทย 100% แล้วประทับลงทุกหน้าของไฟล์ PDF ด้วย pdf-lib โดยไม่อัปโหลดไฟล์",
+    category: "media-files",
+    iconName: "Stamp",
+    clientOnlyBadge: true,
+    keywords: ["ลายน้ำ PDF", "คาดลายน้ำ", "pdf watermark", "สำเนาถูกต้อง", "เอกสารลับ"],
+    highlights: ["รองรับฟอนต์ไทย 100%", "ปรับสี ความเข้ม มุมเอียง", "ประทับทุกหน้าอัตโนมัติ"],
+  },
+  {
+    id: "pdf-rotate",
+    slug: "pdf-rotate",
+    href: "/tools/pdf-rotate",
+    name: "หมุน ลบ & จัดเรียงหน้า PDF",
+    shortName: "หมุน & เรียงหน้า PDF",
+    tagline: "ดูพรีวิว Thumbnail ทุกหน้า กดหมุน 90° ลบหน้า หรือสลับลำดับหน้า PDF",
+    description:
+      "เรนเดอร์ Thumbnail ทุกหน้าด้วย pdfjs-dist กดหมุนเฉพาะหน้าที่เอียง ลบหน้าที่ไม่ต้องการ หรือเลื่อนสลับลำดับแล้วบันทึก PDF ใหม่ทันที",
+    category: "media-files",
+    iconName: "RotateCw",
+    clientOnlyBadge: true,
+    keywords: ["หมุนหน้า PDF", "ลบหน้า PDF", "เรียงหน้า PDF", "rotate pdf", "reorder pdf"],
+    highlights: ["พรีวิว Thumbnail ทุกหน้า", "หมุนทีละหน้า 90°", "ลบ & สลับลำดับหน้าได้"],
+  },
+  {
+    id: "pdf-to-images",
+    slug: "pdf-to-images",
+    href: "/tools/pdf-to-images",
+    name: "แปลง PDF เป็นรูปภาพ",
+    shortName: "PDF เป็นรูปภาพ",
+    tagline: "แปลงทุกหน้าหรือเฉพาะช่วงหน้าที่เลือกเป็นไฟล์ PNG / JPG ความคมชัดสูง",
+    description:
+      "เลือกแปลงทุกหน้าหรือระบุช่วงหน้า (เช่น 1-3, 5) ปรับความคมชัด 1x / 1.5x / 2x แล้วดาวน์โหลดเป็นไฟล์ PNG หรือ JPG ในเครื่อง 100%",
+    category: "media-files",
+    iconName: "FileImage",
+    clientOnlyBadge: true,
+    keywords: ["PDF เป็นรูป", "pdf to image", "pdf to jpg", "pdf to png", "แปลง PDF"],
+    highlights: ["เลือกช่วงหน้าได้อิสระ", "คมชัดสูงสุด 2x", "ส่งออก PNG หรือ JPG"],
+  },
+  {
+    id: "color-picker",
+    slug: "color-picker",
+    href: "/tools/color-picker",
+    name: "ดูดสีจากรูป & แปลงโค้ดสี",
+    shortName: "ดูดสี & แปลงโค้ดสี",
+    tagline: "คลิกจิ้มดูดสีจากภาพ แสดง HEX / RGB / HSL พร้อมสกัดชุดสีเด่น 5 สี",
+    description:
+      "อัปโหลดรูปแล้วคลิกดูดสีตรงจุดที่ต้องการ คัดลอกโค้ด HEX / RGB / HSL ในคลิกเดียว สกัด Dominant Palette 5 สี และแปลงโค้ดสีแบบกรอกเองได้",
+    category: "media-files",
+    iconName: "Pipette",
+    clientOnlyBadge: true,
+    keywords: ["ดูดสี", "color picker", "HEX", "RGB", "HSL", "ชุดสี", "palette"],
+    highlights: ["จิ้มดูดสีจากรูปตรงจุด", "สกัด Dominant Palette 5 สี", "แปลง HEX ⇄ RGB ⇄ HSL"],
+  },
+  {
+    id: "favicon-maker",
+    slug: "favicon-maker",
+    href: "/tools/favicon-maker",
+    name: "สร้างชุด Favicon & App Icon",
+    shortName: "สร้าง Favicon & Icon",
+    tagline: "อัปโหลดรูปเดียวสร้างไอคอน PNG ครบ 5 ขนาด (16–512 px) พร้อมโค้ด HTML",
+    description:
+      "ปรับมุมโค้ง (สี่เหลี่ยม / มุมมน / วงกลม) และสีพื้นหลัง สร้างไอคอน 16×16, 32×32, 180×180, 192×192 และ 512×512 px พร้อมโค้ด <link> ให้ก๊อปปี้",
+    category: "media-files",
+    iconName: "AppWindow",
+    clientOnlyBadge: true,
+    keywords: ["Favicon", "App Icon", "PWA icon", "192x192", "512x512", "apple-touch-icon"],
+    highlights: ["ครบ 5 ขนาดมาตรฐานเว็บ", "ปรับมุมมน/วงกลมได้", "มีโค้ด <link> HTML พร้อมใช้"],
   },
 ];
 

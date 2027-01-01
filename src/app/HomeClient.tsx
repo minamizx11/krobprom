@@ -9,20 +9,47 @@ import {
   Lock,
   Sparkles,
   X,
+  Star,
+  Clock,
 } from "lucide-react";
 import {
   TOOLS,
   TOOL_CATEGORIES,
   getCategoryLabel,
   type ToolCategory,
+  type ToolItem,
 } from "@/data/tools";
 import { usePrivacyModal } from "@/components/PrivacyModal";
 import { ToolIcon } from "@/components/ToolIcon";
+import { useToolPreferences } from "@/lib/toolPreferences";
+import { useToast } from "@/components/Toast";
 
 export function HomeClient() {
   const { openModal } = usePrivacyModal();
+  const { showToast } = useToast();
+  const { favorites, recent, toggleFavorite, trackRecent, clearRecent } =
+    useToolPreferences();
+
   const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<"all" | ToolCategory>("all");
+  const [selectedCategory, setSelectedCategory] = useState<"all" | ToolCategory>(
+    "all"
+  );
+
+  const favoriteTools = useMemo(
+    () =>
+      favorites
+        .map((slug) => TOOLS.find((t) => t.slug === slug))
+        .filter((t): t is ToolItem => Boolean(t)),
+    [favorites]
+  );
+
+  const recentTools = useMemo(
+    () =>
+      recent
+        .map((slug) => TOOLS.find((t) => t.slug === slug))
+        .filter((t): t is ToolItem => Boolean(t)),
+    [recent]
+  );
 
   const filteredTools = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -39,6 +66,18 @@ export function HomeClient() {
       );
     });
   }, [query, selectedCategory]);
+
+  const handleTogglePin = (e: React.MouseEvent, tool: ToolItem) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const pinned = toggleFavorite(tool.slug);
+    showToast(
+      pinned
+        ? `ปักหมุด "${tool.shortName}" ไว้ในรายการโปรดแล้ว`
+        : `นำ "${tool.shortName}" ออกจากรายการโปรดแล้ว`,
+      "info"
+    );
+  };
 
   return (
     <div>
@@ -62,8 +101,8 @@ export function HomeClient() {
 
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
               รวม {TOOLS.length} เครื่องมือชีวิตประจำวันที่ใช้งานได้จริงทันทีในเบราว์เซอร์
-              ตั้งแต่ขีดคร่อมสำเนาบัตร จัดรูปติดบัตร รวม/ย่อ PDF เช็กลิสต์ราชการ ตรวจสัญญาหอพัก คำนวณค่าไฟ TOU
-              หารบิลพร้อมเพย์ ไปจนถึงสแกนข้อความมิจฉาชีพ — ฟรี ปลอดภัย ไม่อัปโหลดข้อมูลส่วนตัว
+              ตั้งแต่ขีดคร่อมสำเนาบัตร จัดรูปติดบัตร จัดการ PDF/รูปภาพ ภาษี เงินเดือน
+              ผ่อนบ้าน/รถ ไปจนถึงสแกนข้อความมิจฉาชีพ — ฟรี ปลอดภัย ไม่อัปโหลดข้อมูลส่วนตัว
             </p>
           </div>
 
@@ -75,7 +114,7 @@ export function HomeClient() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="ค้นหาเครื่องมือ เช่น ขีดคร่อมบัตร, พาสปอร์ต, ม.33, ค่าไฟ TOU, หอพัก, ลาพักร้อน..."
+                placeholder="ค้นหาเครื่องมือ เช่น ขีดคร่อมบัตร, ครอบรูป, PDF, ภาษี, ค่าไฟ TOU, ดูดสี..."
                 aria-label="ค้นหาเครื่องมือ"
                 className="w-full rounded-2xl border border-[#CBD5E1] bg-white py-3.5 pl-12 pr-11 text-sm sm:text-base text-[#1E293B] placeholder:text-slate-400 shadow-xs focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
               />
@@ -92,7 +131,11 @@ export function HomeClient() {
             </div>
 
             {/* Category Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="หมวดหมู่เครื่องมือ">
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="หมวดหมู่เครื่องมือ"
+            >
               <button
                 type="button"
                 role="tab"
@@ -131,6 +174,70 @@ export function HomeClient() {
         </div>
       </section>
 
+      {/* Favorites & Recently Used Quick Bars (auto-hidden when empty) */}
+      {(favoriteTools.length > 0 || recentTools.length > 0) && !query && (
+        <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 space-y-5">
+          {favoriteTools.length > 0 && (
+            <div className="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB]/60 p-4 sm:p-5 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#B45309]">
+                <Star className="h-4 w-4 fill-[#D97706] text-[#D97706]" />
+                <span>เครื่องมือที่ปักหมุด ({favoriteTools.length})</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {favoriteTools.map((tool) => (
+                  <Link
+                    key={tool.id}
+                    href={tool.href}
+                    onClick={() => trackRecent(tool.slug)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-white px-3 py-2 text-xs font-bold text-[#1E293B] hover:border-[#D97706] hover:text-[#0F766E] transition-colors"
+                  >
+                    <ToolIcon
+                      name={tool.iconName}
+                      className="h-3.5 w-3.5 text-[#0F766E]"
+                    />
+                    <span>{tool.shortName}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {recentTools.length > 0 && (
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#1E293B]">
+                  <Clock className="h-4 w-4 text-[#0F766E]" />
+                  <span>ใช้งานล่าสุด</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={clearRecent}
+                  className="text-xs font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  ล้างประวัติ
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {recentTools.map((tool) => (
+                  <Link
+                    key={tool.id}
+                    href={tool.href}
+                    onClick={() => trackRecent(tool.slug)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-slate-700 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors"
+                  >
+                    <ToolIcon
+                      name={tool.iconName}
+                      className="h-3.5 w-3.5 text-[#0F766E]"
+                    />
+                    <span>{tool.shortName}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Tools Grid */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-6 flex items-center justify-between">
@@ -167,19 +274,43 @@ export function HomeClient() {
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTools.map((tool) => (
-              <Link
-                key={tool.id}
-                href={tool.href}
-                className="group flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#99F6E4] hover:shadow-md"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
-                    <ToolIcon name={tool.iconName} className="h-6 w-6" />
-                  </div>
-                    <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                      {getCategoryLabel(tool.category)}
-                    </span>
+            {filteredTools.map((tool) => {
+              const isPinned = favorites.includes(tool.slug);
+              return (
+                <Link
+                  key={tool.id}
+                  href={tool.href}
+                  onClick={() => trackRecent(tool.slug)}
+                  className="group flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#99F6E4] hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
+                      <ToolIcon name={tool.iconName} className="h-6 w-6" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                        {getCategoryLabel(tool.category)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleTogglePin(e, tool)}
+                        aria-label={
+                          isPinned
+                            ? `เลิกปักหมุด ${tool.shortName}`
+                            : `ปักหมุด ${tool.shortName}`
+                        }
+                        title={isPinned ? "เลิกปักหมุด" : "ปักหมุดรายการโปรด"}
+                        className={`rounded-lg p-1.5 border transition-colors cursor-pointer ${
+                          isPinned
+                            ? "border-[#FDE68A] bg-[#FFFBEB] text-[#D97706]"
+                            : "border-transparent text-slate-300 hover:border-[#E2E8F0] hover:text-[#D97706]"
+                        }`}
+                      >
+                        <Star
+                          className={`h-4 w-4 ${isPinned ? "fill-[#D97706]" : ""}`}
+                        />
+                      </button>
+                    </div>
                   </div>
 
                   <h3 className="mt-4 text-lg font-bold text-[#1E293B] group-hover:text-[#0F766E] transition-colors">
@@ -208,8 +339,9 @@ export function HomeClient() {
                     <span>เปิดใช้งานเครื่องมือ</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>
@@ -226,7 +358,7 @@ export function HomeClient() {
               ออกแบบให้ปลอดภัยตั้งแต่ระดับสถาปัตยกรรม
             </h2>
             <p className="text-sm leading-relaxed text-[#0F766E]">
-              ไม่ว่าจะเป็นรูปสำเนาบัตรประชาชน เลข 13 หลัก หรือข้อความที่นำมาสแกน
+              ไม่ว่าจะเป็นรูปสำเนาบัตรประชาชน ไฟล์ PDF เลข 13 หลัก หรือข้อความที่นำมาสแกน
               ทุกการประมวลผลเกิดขึ้นภายในเครื่องของคุณเท่านั้น ไม่ส่งข้อมูลไปยังเซิร์ฟเวอร์ใดๆ
             </p>
           </div>
