@@ -1,10 +1,18 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck, Menu, X, Compass, ChevronDown, Search } from "lucide-react";
-import { TOOLS, TOOL_CATEGORIES } from "@/data/tools";
+import {
+  ShieldCheck,
+  Menu,
+  X,
+  Compass,
+  ChevronDown,
+  Search,
+  Home,
+} from "lucide-react";
+import { TOOLS, TOOL_CATEGORIES, type ToolCategory } from "@/data/tools";
 import { usePrivacyModal } from "@/components/PrivacyModal";
 import { useCommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -15,10 +23,24 @@ export function Navbar() {
   const { openModal } = usePrivacyModal();
   const { openPalette } = useCommandPalette();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState("");
+  const [expandedCat, setExpandedCat] = useState<ToolCategory | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const isAnyToolActive = TOOLS.some((t) => pathname === t.href);
+
+  const mobileSearchResults = useMemo(() => {
+    const q = mobileSearch.trim().toLowerCase();
+    if (!q) return [];
+    return TOOLS.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        t.shortName.toLowerCase().includes(q) ||
+        t.tagline.toLowerCase().includes(q) ||
+        t.keywords.some((kw) => kw.toLowerCase().includes(q))
+    ).slice(0, 20);
+  }, [mobileSearch]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -46,26 +68,31 @@ export function Navbar() {
     };
   }, [dropdownOpen]);
 
+  const closeMobile = () => {
+    setMobileOpen(false);
+    setMobileSearch("");
+  };
+
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-white/60 dark:border-slate-800/80 bg-white/75 dark:bg-[#0B1120]/75 backdrop-blur-xl backdrop-saturate-[1.8] shadow-[0_4px_24px_-12px_rgba(15,23,42,0.12)]">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="no-print sticky top-0 z-40 border-b border-white/60 dark:border-slate-800/80 bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl backdrop-saturate-[1.8] shadow-[0_4px_24px_-12px_rgba(15,23,42,0.12)]">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 group"
+          className="flex min-w-0 items-center gap-2 sm:gap-2.5 group"
           onClick={() => {
-            setMobileOpen(false);
+            closeMobile();
             setDropdownOpen(false);
           }}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F766E] to-[#115E59] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_12px_rgba(15,118,110,0.3)] group-hover:scale-105 transition-transform">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F766E] to-[#115E59] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_12px_rgba(15,118,110,0.3)] group-hover:scale-105 transition-transform">
             <Compass className="h-5 w-5" strokeWidth={1.75} />
           </div>
-          <div className="leading-tight">
-            <span className="block text-base font-bold tracking-tight text-[#1E293B]">
+          <div className="min-w-0 leading-tight">
+            <span className="block truncate text-sm sm:text-base font-bold tracking-tight text-[#1E293B]">
               KrobProm <span className="text-[#0F766E] font-semibold">ครบพร้อม</span>
             </span>
-            <span className="block text-[11px] text-slate-500">
+            <span className="hidden xs:block sm:block truncate text-[11px] text-slate-500">
               เครื่องมือเอกสาร &amp; สิทธิคนไทย
             </span>
           </div>
@@ -92,7 +119,7 @@ export function Navbar() {
               onClick={() => setDropdownOpen((prev) => !prev)}
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors cursor-pointer tabular-nums ${
                 isAnyToolActive || dropdownOpen
                   ? "bg-[#F0FDFA] text-[#0F766E]"
                   : "text-slate-600 hover:bg-slate-100 hover:text-[#1E293B]"
@@ -103,6 +130,7 @@ export function Navbar() {
                 className={`h-4 w-4 transition-transform ${
                   dropdownOpen ? "rotate-180" : ""
                 }`}
+                strokeWidth={1.75}
               />
             </button>
 
@@ -119,7 +147,7 @@ export function Navbar() {
                     if (categoryTools.length === 0) return null;
                     return (
                       <div key={category.id}>
-                        <p className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        <p className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 tabular-nums">
                           {category.label} ({categoryTools.length})
                         </p>
                         <div className="grid grid-cols-2 gap-1.5">
@@ -171,7 +199,7 @@ export function Navbar() {
             className="ml-1 inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-slate-500 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors cursor-pointer"
             aria-label="ค้นหาเครื่องมือด่วน (Ctrl+K)"
           >
-            <Search className="h-3.5 w-3.5" />
+            <Search className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>ค้นหาเครื่องมือ...</span>
             <kbd className="rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
               Ctrl K
@@ -180,29 +208,28 @@ export function Navbar() {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Mobile Search Trigger */}
           <button
             type="button"
             onClick={() => {
-              setMobileOpen(false);
+              closeMobile();
               openPalette();
             }}
             aria-label="ค้นหาเครื่องมือด่วน"
-            className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors cursor-pointer"
+            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/90 text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors cursor-pointer"
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-4 w-4" strokeWidth={1.75} />
           </button>
 
           <button
             type="button"
             onClick={openModal}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1] transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1] transition-colors cursor-pointer"
             title="คลิกเพื่อดูรายละเอียดความปลอดภัยแบบ Client-side 100%"
           >
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden sm:inline">Client-side 100%</span>
-            <span className="sm:hidden">100%</span>
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <span>Client-side 100%</span>
           </button>
 
           <ThemeToggle />
@@ -212,61 +239,196 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "ปิดเมนู" : "เปิดเมนู"}
             aria-expanded={mobileOpen}
-            className="inline-flex lg:hidden items-center justify-center rounded-xl border border-[#E2E8F0] p-2 text-slate-600 hover:bg-slate-100 transition-colors"
+            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/90 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5" strokeWidth={1.75} />
+            ) : (
+              <Menu className="h-5 w-5" strokeWidth={1.75} />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile Liquid Glass Collapsible Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden max-h-[80vh] overflow-y-auto border-t border-[#E2E8F0] bg-white px-4 py-3 shadow-lg">
-          <div className="space-y-1">
+        <div className="lg:hidden max-h-[82dvh] overflow-y-auto border-t border-[#E2E8F0] bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl px-4 py-4 shadow-2xl">
+          <div className="space-y-3">
+            {/* Search inside Mobile Menu */}
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F766E]"
+                strokeWidth={1.75}
+              />
+              <input
+                type="text"
+                value={mobileSearch}
+                onChange={(e) => setMobileSearch(e.target.value)}
+                placeholder={`ค้นหาจาก ${TOOLS.length} เครื่องมือ...`}
+                className="w-full min-h-[44px] rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] pl-10 pr-9 text-sm text-[#1E293B] focus:border-[#0F766E] focus:outline-none"
+              />
+              {mobileSearch && (
+                <button
+                  type="button"
+                  onClick={() => setMobileSearch("")}
+                  aria-label="ล้างคำค้นหา"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
+
+            {/* Home Link */}
             <Link
               href="/"
-              onClick={() => setMobileOpen(false)}
-              className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${
+              onClick={closeMobile}
+              className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold tabular-nums ${
                 pathname === "/"
-                  ? "bg-[#F0FDFA] text-[#0F766E]"
-                  : "text-[#1E293B] hover:bg-slate-50"
+                  ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
+                  : "bg-[#F8FAFC] text-[#1E293B] hover:bg-slate-100"
               }`}
             >
-              หน้าหลัก — รวมเครื่องมือทั้งหมด ({TOOLS.length})
+              <Home className="h-4 w-4 text-[#0F766E]" strokeWidth={1.75} />
+              <span>หน้าหลัก — รวมทั้งหมด ({TOOLS.length})</span>
             </Link>
-            <div className="my-2 border-t border-[#E2E8F0]" />
-            {TOOL_CATEGORIES.map((category) => {
-              const catTools = TOOLS.filter((t) => t.category === category.id);
-              if (catTools.length === 0) return null;
-              return (
-                <div key={category.id} className="pb-1">
-                  <p className="px-3 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    {category.label} ({catTools.length})
+
+            {/* Search Results OR Collapsible Categories */}
+            {mobileSearch.trim() ? (
+              <div className="space-y-1">
+                <p className="px-1 text-[11px] font-bold text-slate-400 tabular-nums">
+                  ผลการค้นหา ({mobileSearchResults.length})
+                </p>
+                {mobileSearchResults.length === 0 ? (
+                  <p className="rounded-xl bg-[#F8FAFC] px-3.5 py-4 text-center text-xs text-slate-500">
+                    ไม่พบเครื่องมือที่ตรงกับ &ldquo;{mobileSearch}&rdquo;
                   </p>
-                  {catTools.map((tool) => {
-                    const active = pathname === tool.href;
-                    return (
-                      <Link
-                        key={tool.id}
-                        href={tool.href}
-                        onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-                          active
-                            ? "bg-[#F0FDFA] text-[#0F766E]"
-                            : "text-slate-600 hover:bg-slate-50 hover:text-[#1E293B]"
-                        }`}
+                ) : (
+                  mobileSearchResults.map((tool) => (
+                    <Link
+                      key={tool.id}
+                      href={tool.href}
+                      onClick={closeMobile}
+                      className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#1E293B] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+                    >
+                      <ToolIcon
+                        name={tool.iconName}
+                        className="h-4 w-4 shrink-0 text-[#0F766E]"
+                      />
+                      <span className="truncate">{tool.name}</span>
+                    </Link>
+                  ))
+                )}
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                {TOOL_CATEGORIES.map((category) => {
+                  const catTools = TOOLS.filter((t) => t.category === category.id);
+                  const isOpen = expandedCat === category.id;
+                  return (
+                    <div
+                      key={category.id}
+                      className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/70 overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedCat((prev) =>
+                            prev === category.id ? null : category.id
+                          )
+                        }
+                        aria-expanded={isOpen}
+                        className="flex min-h-[44px] w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-bold text-[#1E293B] cursor-pointer"
                       >
-                        <ToolIcon
-                          name={tool.iconName}
-                          className="h-4 w-4 shrink-0 text-[#0F766E]"
+                        <span className="tabular-nums">
+                          {category.label}{" "}
+                          <span className="text-xs font-semibold text-[#0F766E]">
+                            ({catTools.length})
+                          </span>
+                        </span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+                            isOpen ? "rotate-180 text-[#0F766E]" : ""
+                          }`}
+                          strokeWidth={1.75}
                         />
-                        <span>{tool.name}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                      </button>
+
+                      {isOpen && (
+                        <div className="border-t border-[#E2E8F0] bg-white px-2 py-1.5 space-y-0.5 max-h-64 overflow-y-auto">
+                          {catTools.map((tool) => {
+                            const active = pathname === tool.href;
+                            return (
+                              <Link
+                                key={tool.id}
+                                href={tool.href}
+                                onClick={closeMobile}
+                                className={`flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                                  active
+                                    ? "bg-[#F0FDFA] text-[#0F766E]"
+                                    : "text-slate-600 hover:bg-slate-50 hover:text-[#1E293B]"
+                                }`}
+                              >
+                                <ToolIcon
+                                  name={tool.iconName}
+                                  className="h-4 w-4 shrink-0 text-[#0F766E]"
+                                />
+                                <span className="truncate">{tool.name}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Mobile Trust & Info Links */}
+            <div className="border-t border-[#E2E8F0] pt-3 space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  closeMobile();
+                  openModal();
+                }}
+                className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2 text-xs font-semibold text-[#0F766E] cursor-pointer"
+              >
+                <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
+                ประมวลผลฝั่ง Client-side 100% (Zero Upload)
+              </button>
+              <div className="grid grid-cols-2 gap-1.5 text-center text-xs font-medium text-slate-500">
+                <Link
+                  href="/about"
+                  onClick={closeMobile}
+                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                >
+                  เกี่ยวกับเรา
+                </Link>
+                <Link
+                  href="/privacy"
+                  onClick={closeMobile}
+                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                >
+                  นโยบายความเป็นส่วนตัว
+                </Link>
+                <Link
+                  href="/terms"
+                  onClick={closeMobile}
+                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                >
+                  ข้อกำหนดการใช้งาน
+                </Link>
+                <Link
+                  href="/contact"
+                  onClick={closeMobile}
+                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                >
+                  ติดต่อเรา
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       )}

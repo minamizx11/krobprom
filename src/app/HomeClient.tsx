@@ -155,17 +155,17 @@ export function HomeClient() {
     <div>
       {/* Liquid Glass Bento Hero Section */}
       <section className="ambient-hero-bg overflow-hidden border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-          <div className="grid items-center gap-8 lg:grid-cols-12">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
+          <div className="grid items-center gap-7 lg:grid-cols-12">
             {/* Left Column: Headline, Search, Quick Chips */}
-            <div className="lg:col-span-7 space-y-5">
+            <div className="min-w-0 lg:col-span-7 space-y-5">
               <button
                 type="button"
                 onClick={openModal}
-                className="liquid-glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-[#0F766E] hover:scale-[1.01] transition-transform cursor-pointer"
+                className="liquid-glass inline-flex max-w-full items-center gap-2 rounded-full px-3.5 py-2 text-[11px] sm:text-xs font-semibold text-[#0F766E] hover:scale-[1.01] transition-transform cursor-pointer"
               >
-                <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>ประมวลผลฝั่ง Client-side 100% • ไม่อัปโหลดไฟล์ส่วนตัว</span>
+                <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                <span className="truncate">ประมวลผลฝั่ง Client-side 100% • ไม่อัปโหลดไฟล์</span>
               </button>
 
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1E293B] leading-[1.28]">
@@ -238,30 +238,30 @@ export function HomeClient() {
             </div>
 
             {/* Right Column: Liquid Glass Bento Quick-Launch Panel */}
-            <div className="lg:col-span-5 space-y-3.5">
+            <div className="min-w-0 lg:col-span-5 space-y-3.5">
               {/* Live KPI Stats Row */}
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="liquid-glass rounded-2xl p-3.5 text-center">
-                  <p className="text-xl sm:text-2xl font-extrabold text-[#0F766E] tabular-nums">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                <div className="liquid-glass min-w-0 rounded-2xl p-2.5 sm:p-3.5 text-center">
+                  <p className="text-lg sm:text-2xl font-extrabold text-[#0F766E] tabular-nums">
                     {TOOLS.length}
                   </p>
-                  <p className="text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed">
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed truncate">
                     เครื่องมือพร้อมใช้
                   </p>
                 </div>
-                <div className="liquid-glass rounded-2xl p-3.5 text-center">
-                  <p className="text-xl sm:text-2xl font-extrabold text-[#1E293B] tabular-nums">
+                <div className="liquid-glass min-w-0 rounded-2xl p-2.5 sm:p-3.5 text-center">
+                  <p className="text-lg sm:text-2xl font-extrabold text-[#1E293B] tabular-nums">
                     100%
                   </p>
-                  <p className="text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed">
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed truncate">
                     Client-side
                   </p>
                 </div>
-                <div className="liquid-glass rounded-2xl p-3.5 text-center">
-                  <p className="text-xl sm:text-2xl font-extrabold text-[#D97706] tabular-nums">
+                <div className="liquid-glass min-w-0 rounded-2xl p-2.5 sm:p-3.5 text-center">
+                  <p className="text-lg sm:text-2xl font-extrabold text-[#D97706] tabular-nums">
                     0 ฿
                   </p>
-                  <p className="text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed">
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed truncate">
                     ฟรีไม่ต้องล็อกอิน
                   </p>
                 </div>
@@ -311,10 +311,10 @@ export function HomeClient() {
             </div>
           </div>
 
-          {/* Liquid Glass Category Filter Bar */}
-          <div className="mt-8">
+          {/* Liquid Glass Category Filter Bar (Horizontal scroll on mobile, wrap on desktop) */}
+          <div className="mt-7">
             <div
-              className="liquid-glass inline-flex flex-wrap items-center gap-1.5 rounded-2xl p-1.5 w-full sm:w-auto"
+              className="liquid-glass flex sm:inline-flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap rounded-2xl p-1.5 w-full sm:w-auto"
               role="tablist"
               aria-label="หมวดหมู่เครื่องมือ"
             >
@@ -323,7 +323,7 @@ export function HomeClient() {
                 role="tab"
                 aria-selected={selectedCategory === "all"}
                 onClick={() => setSelectedCategory("all")}
-                className={`min-h-[40px] rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
+                className={`shrink-0 whitespace-nowrap min-h-[40px] rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
                   selectedCategory === "all"
                     ? "bg-[#0F766E] text-white shadow-[0_6px_16px_-4px_rgba(15,118,110,0.45)]"
                     : "text-slate-600 hover:bg-white/70 hover:text-[#0F766E]"
@@ -341,7 +341,7 @@ export function HomeClient() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
+                    className={`shrink-0 whitespace-nowrap min-h-[40px] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
                       active
                         ? "bg-[#0F766E] text-white shadow-[0_6px_16px_-4px_rgba(15,118,110,0.45)]"
                         : "text-slate-600 hover:bg-white/70 hover:text-[#0F766E]"
