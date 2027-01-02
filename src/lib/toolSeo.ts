@@ -268,7 +268,7 @@ export function buildToolJsonLd(
             "@type": "ListItem",
             position: 2,
             name: getCategoryLabel(tool.category),
-            item: `${cleanSiteUrl}/`,
+            item: `${cleanSiteUrl}/categories/${tool.category}`,
           },
           {
             "@type": "ListItem",
@@ -290,6 +290,37 @@ export function buildToolJsonLd(
         })),
       },
     ],
+  };
+}
+
+export interface BreadcrumbEntry {
+  name: string;
+  path: string;
+}
+
+/**
+ * Generates standalone Schema.org BreadcrumbList JSON-LD for hub, category,
+ * collection, and utility pages.
+ */
+export function buildBreadcrumbJsonLd(
+  items: BreadcrumbEntry[],
+  siteUrl: string
+) {
+  const cleanSiteUrl = siteUrl.replace(/\/+$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((entry, idx) => {
+      const normalizedPath = entry.path.startsWith("/")
+        ? entry.path
+        : `/${entry.path}`;
+      return {
+        "@type": "ListItem",
+        position: idx + 1,
+        name: entry.name,
+        item: `${cleanSiteUrl}${normalizedPath}`,
+      };
+    }),
   };
 }
 

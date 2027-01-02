@@ -14,7 +14,7 @@ export function ApaCitationClient() {
   const [year, setYear] = useState("2569");
   const [title, setTitle] = useState("แนวทางการออกแบบเว็บแอปพลิเคชันแบบ Client-side");
   const [publisherOrSite, setPublisherOrSite] = useState("KrobProm Knowledge");
-  const [url, setUrl] = useState("https://krobprom.pages.dev");
+  const [url, setUrl] = useState("https://krobprom.online");
   const [volume, setVolume] = useState("");
   const [issue, setIssue] = useState("");
   const [pages, setPages] = useState("");

@@ -91,8 +91,14 @@ export function ToolShell({
   const handleShare = async () => {
     if (typeof window === "undefined") return;
     try {
+      const hasParams = window.location.search.length > 1;
       await navigator.clipboard.writeText(window.location.href);
-      showToast("คัดลอกลิงก์เครื่องมือนี้แล้ว", "success");
+      showToast(
+        hasParams
+          ? "คัดลอกลิงก์พร้อมค่าที่กรอกแล้ว"
+          : "คัดลอกลิงก์เครื่องมือนี้แล้ว",
+        "success"
+      );
     } catch {
       showToast("ไม่สามารถคัดลอกลิงก์ได้", "warning");
     }
@@ -109,24 +115,35 @@ export function ToolShell({
 
       {/* Top Utility Bar: Breadcrumb & Zero-Upload Pill */}
       <div className="no-print mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <nav
+          aria-label="เส้นทางหน้า"
+          className="flex flex-wrap items-center gap-2 min-w-0"
+        >
           <Link
             href="/"
             prefetch={false}
             className="liquid-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-[#0F766E] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-            กลับหน้าหลัก
+            หน้าหลัก
           </Link>
           {currentTool && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500 truncate">
+            <div className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500 min-w-0">
+              <span>/</span>
+              <Link
+                href={`/categories/${currentTool.category}`}
+                prefetch={false}
+                className="shrink-0 font-semibold text-slate-600 hover:text-[#0F766E] transition-colors"
+              >
+                {getCategoryLabel(currentTool.category)}
+              </Link>
               <span>/</span>
               <span className="truncate text-slate-600 font-medium">
                 {currentTool.shortName}
               </span>
-            </span>
+            </div>
           )}
-        </div>
+        </nav>
 
         {clientSideNote && (
           <button
@@ -150,9 +167,19 @@ export function ToolShell({
               </div>
             )}
             <div className="min-w-0">
-              <span className="inline-block rounded-full bg-[#F0FDFA] border border-[#99F6E4] px-3 py-0.5 text-xs font-semibold text-[#0F766E]">
-                {categoryLabel}
-              </span>
+              {currentTool ? (
+                <Link
+                  href={`/categories/${currentTool.category}`}
+                  prefetch={false}
+                  className="inline-block rounded-full bg-[#F0FDFA] border border-[#99F6E4] px-3 py-0.5 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1] transition-colors"
+                >
+                  {categoryLabel}
+                </Link>
+              ) : (
+                <span className="inline-block rounded-full bg-[#F0FDFA] border border-[#99F6E4] px-3 py-0.5 text-xs font-semibold text-[#0F766E]">
+                  {categoryLabel}
+                </span>
+              )}
               <h1 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E293B] leading-[1.28]">
                 {title}
               </h1>
@@ -288,7 +315,7 @@ export function ToolShell({
             </div>
 
             <Link
-              href="/"
+              href="/tools"
               prefetch={false}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1] transition-colors tabular-nums"
             >

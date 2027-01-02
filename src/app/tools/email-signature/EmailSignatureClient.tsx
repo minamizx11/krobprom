@@ -98,7 +98,7 @@ export function EmailSignatureClient() {
   const [company, setCompany] = useState("KrobProm Studio Co., Ltd.");
   const [phone, setPhone] = useState("081-234-5678");
   const [email, setEmail] = useState("somchai@example.com");
-  const [website, setWebsite] = useState("krobprom.pages.dev");
+  const [website, setWebsite] = useState("krobprom.online");
   const [accentColor, setAccentColor] = useState("#0F766E");
   const [template, setTemplate] = useState<TemplateStyle>("accent-bar");
 

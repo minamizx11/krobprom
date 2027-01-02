@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck, Info } from "lucide-react";
-import { TOOL_COUNT } from "@/data/toolMeta";
+import { TOOL_CATEGORIES, TOOL_COUNT } from "@/data/toolMeta";
 import { usePrivacyModal } from "@/components/PrivacyModal";
 
 const POPULAR_TOOLS = [
@@ -32,9 +32,9 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid gap-8 md:grid-cols-12">
           {/* Brand & Client-side summary */}
-          <div className="md:col-span-5 space-y-3">
+          <div className="md:col-span-4 space-y-3">
             <div className="flex items-center gap-2">
-              <Link href="/" className="text-lg font-bold text-[#1E293B]">
+              <Link href="/" prefetch={false} className="text-lg font-bold text-[#1E293B]">
                 KrobProm <span className="text-[#0F766E]">ครบพร้อม</span>
               </Link>
               <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
@@ -55,8 +55,55 @@ export function Footer() {
             </button>
           </div>
 
+          {/* Categories & Hubs */}
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+              หมวดหมู่ &amp; ศูนย์รวม
+            </h3>
+            <ul className="mt-3 space-y-2">
+              {TOOL_CATEGORIES.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    href={`/categories/${cat.id}`}
+                    prefetch={false}
+                    className="text-sm text-slate-600 hover:text-[#0F766E] transition-colors"
+                  >
+                    {cat.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="pt-1">
+                <Link
+                  href="/tools"
+                  prefetch={false}
+                  className="text-xs font-bold text-[#0F766E] hover:text-[#115E59] underline underline-offset-4"
+                >
+                  ศูนย์รวมทั้งหมด ({TOOL_COUNT}) →
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/collections"
+                  prefetch={false}
+                  className="text-xs font-semibold text-slate-600 hover:text-[#0F766E] transition-colors"
+                >
+                  ชุดเครื่องมือตามสถานการณ์
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/saved"
+                  prefetch={false}
+                  className="text-xs font-semibold text-slate-600 hover:text-[#0F766E] transition-colors"
+                >
+                  ที่บันทึกไว้ &amp; ใช้ล่าสุด
+                </Link>
+              </li>
+            </ul>
+          </div>
+
           {/* Popular Tools (Compact & SEO-friendly) */}
-          <div className="md:col-span-4">
+          <div className="md:col-span-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
               เครื่องมือยอดนิยม
             </h3>
@@ -72,22 +119,13 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
-              <li className="pt-1">
-                <Link
-                  href="/"
-                  prefetch={false}
-                  className="text-xs font-bold text-[#0F766E] hover:text-[#115E59] underline underline-offset-4"
-                >
-                  ดูเครื่องมือทั้งหมด ({TOOL_COUNT} รายการ) →
-                </Link>
-              </li>
             </ul>
           </div>
 
           {/* Trust & Legal Pages */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-              ข้อมูลเว็บไซต์ & นโยบาย
+              ข้อมูลเว็บไซต์ &amp; นโยบาย
             </h3>
             <ul className="mt-3 space-y-2">
               {TRUST_LINKS.map((item) => (

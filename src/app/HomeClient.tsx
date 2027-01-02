@@ -23,8 +23,10 @@ import {
   Flame,
   Zap,
   CheckCircle2,
+  Layers,
 } from "lucide-react";
 import { HOME_FAQS } from "@/lib/homeFaqs";
+import { TOOL_COLLECTIONS } from "@/data/collections";
 import {
   TOOL_CATEGORIES,
   getCategoryLabel,
@@ -705,6 +707,65 @@ export function HomeClient({
         )}
       </section>
 
+      {/* Scenario Collections Spotlight */}
+      {selectedCategory === "all" && !query && (
+        <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
+                <Layers className="h-4 w-4" strokeWidth={1.75} />
+              </span>
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-[#1E293B] leading-relaxed">
+                  ชุดเครื่องมือตามสถานการณ์
+                </h2>
+                <p className="text-xs text-slate-600">
+                  ทำตามทีละขั้นพร้อมเช็กลิสต์ความคืบหน้า จบงานไวไม่ลืมขั้นตอน
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/collections"
+              prefetch={false}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1] transition-colors"
+            >
+              ดูทั้ง {TOOL_COLLECTIONS.length} ชุด
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Link>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {TOOL_COLLECTIONS.map((col) => (
+              <Link
+                key={col.slug}
+                href={`/collections/${col.slug}`}
+                prefetch={false}
+                className="liquid-glass-card group flex flex-col rounded-2xl p-4 sm:p-5 hover:-translate-y-0.5 transition-all"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-bold text-[#B45309]">
+                    {col.badge}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-600 tabular-nums">
+                    {col.steps.length} ขั้นตอน
+                  </span>
+                </div>
+                <h3 className="mt-2.5 text-sm font-bold text-[#1E293B] group-hover:text-[#0F766E] leading-snug">
+                  {col.title}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-xs text-slate-600 leading-relaxed flex-1">
+                  {col.subtitle}
+                </p>
+                <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] pt-2.5 text-xs font-semibold text-[#0F766E]">
+                  <span>เริ่มทำตามสเต็ป</span>
+                  <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Privacy-First Trust Banner */}
       <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl border border-[#99F6E4] bg-gradient-to-br from-[#F0FDFA] via-white to-[#FFFBEB]/60 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -755,15 +816,11 @@ export function HomeClient({
             {TOOL_CATEGORIES.map((cat) => {
               const count = categoryCounts[cat.id] ?? 0;
               return (
-                <button
+                <Link
                   key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.id);
-                    setQuery("");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left hover:border-[#99F6E4] hover:bg-[#F0FDFA]/70 transition-colors cursor-pointer"
+                  href={`/categories/${cat.id}`}
+                  prefetch={false}
+                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left hover:border-[#99F6E4] hover:bg-[#F0FDFA]/70 transition-colors"
                 >
                   <div className="text-xs font-bold text-[#0F766E] tabular-nums">
                     {cat.shortLabel} ({count})
@@ -771,7 +828,7 @@ export function HomeClient({
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
                     {cat.description}
                   </p>
-                </button>
+                </Link>
               );
             })}
           </div>

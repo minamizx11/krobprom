@@ -3,6 +3,7 @@
 import React, { useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeftRight,
+  BookOpen,
   Check,
   CheckSquare,
   Copy,
@@ -10,13 +11,15 @@ import {
   FileText,
   Printer,
   RotateCcw,
+  Share2,
   Sliders,
   Sparkles,
   Square,
+  Zap,
 } from "lucide-react";
 import { ToolShell } from "@/components/ToolShell";
 import { useToast } from "@/components/Toast";
-import { getCategoryLabel } from "@/data/tools";
+import { getCategoryLabel } from "@/data/toolMeta";
 import {
   convertUnitValue,
   evaluateFormula,
@@ -32,6 +35,35 @@ import {
   type TextUtilityConfig,
   type UniversalToolSpec,
 } from "@/lib/universalEngine";
+import {
+  buildConverterPresets,
+  buildFormulaPresets,
+  parseConverterQuery,
+  parseFormulaQuery,
+  serializeConverterQuery,
+  serializeFormulaQuery,
+} from "@/lib/universalQuerySync";
+
+function subscribeLocationSearch(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function getLocationSearch(): string {
+  if (typeof window === "undefined") return "";
+  return window.location.search;
+}
+
+function syncUrlQuery(nextSearch: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  } catch {
+    // Ignore history API errors in restricted environments
+  }
+}
 
 function downloadTextFile(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
@@ -53,6 +85,12 @@ function FormulaView({
   config: FormulaConfig;
 }) {
   const { showToast } = useToast();
+  const urlSearch = useSyncExternalStore(
+    subscribeLocationSearch,
+    getLocationSearch,
+    () => ""
+  );
+
   const initialValues = useMemo(() => {
     const map: Record<string, number> = {};
     for (const field of config.fields) {
@@ -61,12 +99,38 @@ function FormulaView({
     return map;
   }, [config.fields]);
 
-  const [values, setValues] = useState<Record<string, number>>(initialValues);
+  const urlValues = useMemo(
+    () => parseFormulaQuery(urlSearch, config),
+    [urlSearch, config]
+  );
+
+  const presets = useMemo(() => buildFormulaPresets(config), [config]);
+
+  const [userValues, setUserValues] = useState<Record<string, number> | null>(
+    null
+  );
+  const values = userValues ?? urlValues;
+
+  const updateValues = (next: Record<string, number>) => {
+    setUserValues(next);
+    syncUrlQuery(serializeFormulaQuery(next, config));
+  };
 
   const outputs = useMemo(
     () => evaluateFormula(config, values),
     [config, values]
   );
+
+  const handleShareLink = async () => {
+    if (typeof window === "undefined") return;
+    try {
+      syncUrlQuery(serializeFormulaQuery(values, config));
+      await navigator.clipboard.writeText(window.location.href);
+      showToast("คัดลอกลิงก์พร้อมค่าที่กรอกแล้ว", "success");
+    } catch {
+      showToast("ไม่สามารถคัดลอกลิงก์ได้", "warning");
+    }
+  };
 
   const handleCopy = async () => {
     const lines = [
@@ -99,7 +163,7 @@ function FormulaView({
             <button
               type="button"
               onClick={() => {
-                setValues(initialValues);
+                updateValues(initialValues);
                 showToast("รีเซ็ตค่าเริ่มต้นแล้ว", "info");
               }}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
@@ -107,6 +171,29 @@ function FormulaView({
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
               รีเซ็ต
             </button>
+          </div>
+
+          {/* 1-Click Quick Presets */}
+          <div className="space-y-1.5">
+            <p className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600">
+              <Zap className="h-3.5 w-3.5 text-[#D97706]" strokeWidth={1.75} />
+              ตัวอย่าง 1 คลิก:
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {presets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    updateValues(preset.values);
+                    showToast(`ใช้ค่าตัวอย่าง "${preset.label}" แล้ว`, "info");
+                  }}
+                  className="min-h-[36px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -137,14 +224,16 @@ function FormulaView({
                     onChange={(e) => {
                       const rawStr = e.target.value;
                       if (rawStr === "") {
-                        setValues((prev) => ({ ...prev, [field.id]: Number.NaN }));
+                        const next = { ...values, [field.id]: Number.NaN };
+                        setUserValues(next);
                         return;
                       }
                       const parsed = Number(rawStr);
-                      setValues((prev) => ({
-                        ...prev,
+                      const next = {
+                        ...values,
                         [field.id]: Number.isFinite(parsed) ? parsed : 0,
-                      }));
+                      };
+                      updateValues(next);
                     }}
                     className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 pr-24 text-base font-semibold text-[#1E293B] tabular-nums focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
                   />
@@ -220,6 +309,14 @@ function FormulaView({
             <Copy className="h-4 w-4" strokeWidth={1.75} />
             คัดลอกสรุปผลลัพธ์
           </button>
+          <button
+            type="button"
+            onClick={handleShareLink}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2.5 text-sm font-semibold text-[#0F766E] hover:bg-[#CCFBF1] transition-colors cursor-pointer"
+          >
+            <Share2 className="h-4 w-4" strokeWidth={1.75} />
+            แชร์ลิงก์ค่านี้
+          </button>
         </div>
       </div>
     </div>
@@ -234,9 +331,38 @@ function ConverterView({
   config: ConverterConfig;
 }) {
   const { showToast } = useToast();
-  const [rawValue, setRawValue] = useState<number>(config.defaultValue);
-  const [fromId, setFromId] = useState<string>(config.defaultFrom);
-  const [toId, setToId] = useState<string>(config.defaultTo);
+  const urlSearch = useSyncExternalStore(
+    subscribeLocationSearch,
+    getLocationSearch,
+    () => ""
+  );
+  const urlState = useMemo(
+    () => parseConverterQuery(urlSearch, config),
+    [urlSearch, config]
+  );
+  const presets = useMemo(() => buildConverterPresets(config), [config]);
+
+  const [userState, setUserState] = useState<{
+    value: number;
+    fromId: string;
+    toId: string;
+  } | null>(null);
+
+  const activeState = userState ?? urlState;
+  const rawValue = activeState.value;
+  const fromId = activeState.fromId;
+  const toId = activeState.toId;
+
+  const updateConverter = (next: {
+    value: number;
+    fromId: string;
+    toId: string;
+  }) => {
+    setUserState(next);
+    syncUrlQuery(
+      serializeConverterQuery(next.value, next.fromId, next.toId, config)
+    );
+  };
 
   const result = useMemo(
     () => convertUnitValue(config, rawValue, fromId, toId),
@@ -247,8 +373,7 @@ function ConverterView({
   const toUnit = config.units.find((u) => u.id === toId) ?? config.units[1] ?? config.units[0];
 
   const handleSwap = () => {
-    setFromId(toId);
-    setToId(fromId);
+    updateConverter({ value: rawValue, fromId: toId, toId: fromId });
   };
 
   const handleCopy = async () => {
@@ -264,6 +389,26 @@ function ConverterView({
   return (
     <div className="space-y-6">
       <div className="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        {/* 1-Click Quick Presets */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 mr-1">
+            <Zap className="h-3.5 w-3.5 text-[#D97706]" strokeWidth={1.75} />
+            ค่าตัวอย่าง:
+          </span>
+          {presets.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() =>
+                updateConverter({ value: preset.value, fromId, toId })
+              }
+              className="min-h-[36px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors cursor-pointer tabular-nums"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
         <div className="grid gap-4 md:grid-cols-12 items-end">
           <div className="md:col-span-4 space-y-1.5">
             <label
@@ -281,11 +426,15 @@ function ConverterView({
               onChange={(e) => {
                 const rawStr = e.target.value;
                 if (rawStr === "") {
-                  setRawValue(Number.NaN);
+                  setUserState({ value: Number.NaN, fromId, toId });
                   return;
                 }
                 const parsed = Number(rawStr);
-                setRawValue(Number.isFinite(parsed) ? parsed : 0);
+                updateConverter({
+                  value: Number.isFinite(parsed) ? parsed : 0,
+                  fromId,
+                  toId,
+                });
               }}
               className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-base font-bold text-[#1E293B] tabular-nums focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
             />
@@ -301,7 +450,9 @@ function ConverterView({
             <select
               id="conv-from"
               value={fromId}
-              onChange={(e) => setFromId(e.target.value)}
+              onChange={(e) =>
+                updateConverter({ value: rawValue, fromId: e.target.value, toId })
+              }
               className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm font-semibold text-[#1E293B] focus:border-[#0F766E] focus:outline-none"
             >
               {config.units.map((u) => (
@@ -334,7 +485,9 @@ function ConverterView({
             <select
               id="conv-to"
               value={toId}
-              onChange={(e) => setToId(e.target.value)}
+              onChange={(e) =>
+                updateConverter({ value: rawValue, fromId, toId: e.target.value })
+              }
               className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm font-semibold text-[#1E293B] focus:border-[#0F766E] focus:outline-none"
             >
               {config.units.map((u) => (
@@ -986,10 +1139,65 @@ function TextUtilityView({
   );
 }
 
+const HOW_TO_GUIDE: Record<
+  UniversalToolSpec["config"]["kind"],
+  { tip: string; steps: [string, string, string] }
+> = {
+  formula: {
+    tip: "ทุกตัวเลขคำนวณสดในเบราว์เซอร์และซิงก์ลงลิงก์ URL อัตโนมัติ สามารถกดปุ่มแชร์เพื่อส่งผลลัพธ์ให้เพื่อนหรือทีมเปิดดูค่าเดียวกันได้ทันที",
+    steps: [
+      "กรอกตัวเลขตามจริงในแต่ละช่อง หรือกดปุ่ม \"ตัวอย่าง 1 คลิก\" เพื่อจำลองสถานการณ์เริ่มต้น-มาตรฐาน-ระดับสูง",
+      "ตรวจสอบผลลัพธ์หลัก ค่าประกอบ และสูตรอ้างอิงที่อัปเดตให้แบบเรียลไทม์ฝั่งขวา",
+      "กด \"คัดลอกสรุปผลลัพธ์\" เพื่อวางลงรายงาน/แชท หรือกด \"แชร์ลิงก์ค่านี้\" เพื่อส่งต่อพร้อมตัวเลขที่กรอก",
+    ],
+  },
+  converter: {
+    tip: "ระบบแสดงตารางเปรียบเทียบทุกหน่วยพร้อมกันในหน้าเดียว และซิงก์ค่ากับหน่วยที่เลือกลงในลิงก์ URL เพื่อให้แชร์ต่อได้ทันที",
+    steps: [
+      "พิมพ์ตัวเลขที่ต้องการแปลง หรือเลือกค่าตัวอย่าง 1 คลิกด้านบน",
+      "เลือกหน่วยต้นทาง-ปลายทาง หรือกดปุ่ม \"สลับหน่วย\" เพื่อแปลงย้อนกลับทันที",
+      "ดูผลลัพธ์พร้อมตารางเทียบทุกหน่วยด้านล่าง แล้วกดคัดลอกหรือแชร์ลิงก์ไปใช้งานต่อ",
+    ],
+  },
+  template: {
+    tip: "เอกสารทั้งหมดถูกสร้างขึ้นในเครื่องของคุณ 100% ไม่มีการส่งข้อความหรือชื่อส่วนตัวขึ้นเซิร์ฟเวอร์",
+    steps: [
+      "กรอกข้อมูลสำคัญลงในช่องแบบฟอร์มด้านซ้าย (ข้อความจะอัปเดตลงร่างเอกสารทันที)",
+      "ตรวจสอบความถูกต้องของเนื้อหา รูปแบบ และคำลงท้ายในหน้าต่างตัวอย่างด้านขวา",
+      "กดคัดลอกข้อความ ดาวน์โหลดเป็นไฟล์ .txt หรือสั่งพิมพ์/บันทึกเป็น PDF เพื่อนำไปใช้งาน",
+    ],
+  },
+  checklist: {
+    tip: "สถานะการติ๊กทั้งหมดถูกบันทึกไว้ในเบราว์เซอร์เครื่องของคุณโดยอัตโนมัติ เปิดกลับมาเช็กต่อได้ทุกเมื่อ",
+    steps: [
+      "ไล่ตรวจสอบรายการทีละหมวด แล้วกดติ๊กเลือกสถานะ \"ผ่าน\" หรือ \"ต้องแก้ไข\" ตามสภาพจริง",
+      "ติดตามความคืบหน้าจากแถบเปอร์เซ็นต์และตัวเลขสรุปด้านบนแบบเรียลไทม์",
+      "เมื่อตรวจครบแล้ว กดคัดลอกรายงานสรุปเพื่อส่งต่อให้ทีม เจ้าหน้าที่ หรือเก็บเป็นหลักฐาน",
+    ],
+  },
+  scorecard: {
+    tip: "ปรับคะแนนในแต่ละเกณฑ์ได้อิสระเพื่อจำลองคะแนนรวมและรับคำแนะนำที่เหมาะกับระดับคะแนนของคุณ",
+    steps: [
+      "เลื่อนแถบคะแนนหรือกรอกระดับคะแนนในแต่ละหัวข้อประเมินตามความเป็นจริง",
+      "ตรวจสอบคะแนนรวม เปอร์เซ็นต์ และระดับเกณฑ์ที่ระบบประเมินให้ด้านขวา",
+      "อ่านคำแนะนำตามระดับคะแนน แล้วกดคัดลอกสรุปผลไปใช้ประกอบการตัดสินใจหรือวางแผนต่อ",
+    ],
+  },
+  "text-utility": {
+    tip: "เหมาะสำหรับจัดการข้อความอย่างรวดเร็วในเบราว์เซอร์ ไม่จำกัดจำนวนครั้งและไม่เก็บข้อความไว้บนเซิร์ฟเวอร์",
+    steps: [
+      "วางหรือพิมพ์ข้อความต้นฉบับลงในช่องด้านซ้าย (หรือใช้ข้อความตัวอย่างที่มีให้)",
+      "ตรวจสอบผลลัพธ์ที่ประมวลผลให้อัตโนมัติในกล่องด้านขวาแบบเรียลไทม์",
+      "กด \"คัดลอก\" หรือดาวน์โหลดเป็นไฟล์ .txt เพื่อนำไปใช้งานต่อได้ทันที",
+    ],
+  },
+};
+
 export function UniversalToolClient({ spec }: { spec: UniversalToolSpec }) {
   const categoryLabel = `${getCategoryLabel(spec.category)} • ${
     spec.audience === "student" ? "วัยเรียน" : "วัยทำงาน"
   }`;
+  const guide = HOW_TO_GUIDE[spec.config.kind];
 
   return (
     <ToolShell
@@ -1017,6 +1225,43 @@ export function UniversalToolClient({ spec }: { spec: UniversalToolSpec }) {
       {spec.config.kind === "text-utility" && (
         <TextUtilityView key={spec.slug} spec={spec} config={spec.config} />
       )}
+
+      {/* How-to 3 Steps SEO & UX Guide */}
+      <section
+        aria-labelledby="universal-howto-heading"
+        className="no-print liquid-glass-card mt-8 rounded-3xl p-5 sm:p-7 space-y-4"
+      >
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
+            <BookOpen className="h-4 w-4" strokeWidth={1.75} />
+          </span>
+          <div>
+            <h2
+              id="universal-howto-heading"
+              className="text-base sm:text-lg font-bold text-[#1E293B] leading-relaxed"
+            >
+              วิธีใช้งาน{spec.shortName}ใน 3 ขั้นตอน
+            </h2>
+            <p className="text-xs text-slate-600">{guide.tip}</p>
+          </div>
+        </div>
+
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {guide.steps.map((stepText, idx) => (
+            <li
+              key={stepText}
+              className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F766E] text-xs font-extrabold text-white tabular-nums">
+                {idx + 1}
+              </span>
+              <p className="text-xs sm:text-sm leading-relaxed text-slate-700">
+                {stepText}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </ToolShell>
   );
 }

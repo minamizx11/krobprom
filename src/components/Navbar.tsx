@@ -11,6 +11,9 @@ import {
   ChevronDown,
   Search,
   Home,
+  Bookmark,
+  Layers,
+  ArrowRight,
 } from "lucide-react";
 import {
   TOOL_CATEGORIES,
@@ -24,11 +27,13 @@ import { usePrivacyModal } from "@/components/PrivacyModal";
 import { useCommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ToolIcon } from "@/components/ToolIcon";
+import { useToolPreferences } from "@/lib/toolPreferences";
 
 export function Navbar() {
   const pathname = usePathname();
   const { openModal } = usePrivacyModal();
   const { openPalette } = useCommandPalette();
+  const { favorites } = useToolPreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState("");
   const [expandedCat, setExpandedCat] = useState<ToolCategory | null>(null);
@@ -39,7 +44,8 @@ export function Navbar() {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const deferredMobileSearch = useDeferredValue(mobileSearch);
 
-  const isAnyToolActive = pathname.startsWith("/tools/");
+  const isAnyToolActive =
+    pathname.startsWith("/tools") || pathname.startsWith("/categories");
 
   useEffect(() => {
     if (!dropdownOpen && !mobileOpen) return;
@@ -175,6 +181,28 @@ export function Navbar() {
                 role="menu"
                 className="absolute left-0 mt-2 w-[38rem] max-h-[75vh] overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xl"
               >
+                <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                  <Link
+                    href="/tools"
+                    prefetch={false}
+                    role="menuitem"
+                    onClick={() => setDropdownOpen(false)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors"
+                  >
+                    <span>ศูนย์รวมเครื่องมือทั้งหมด ({TOOL_COUNT})</span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </Link>
+                  <Link
+                    href="/collections"
+                    prefetch={false}
+                    role="menuitem"
+                    onClick={() => setDropdownOpen(false)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1] transition-colors"
+                  >
+                    <Layers className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    ชุดเครื่องมือตามสถานการณ์
+                  </Link>
+                </div>
                 <div className="grid gap-4">
                   {!indexedTools ? (
                     <p className="py-6 text-center text-xs text-slate-500">
@@ -186,11 +214,28 @@ export function Navbar() {
                       if (categoryTools.length === 0) return null;
                       return (
                         <div key={category.id}>
-                          <p className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 tabular-nums">
-                            {category.label} ({categoryTools.length})
-                          </p>
+                          <div className="flex items-center justify-between px-2 pb-1.5">
+                            <Link
+                              href={`/categories/${category.id}`}
+                              prefetch={false}
+                              role="menuitem"
+                              onClick={() => setDropdownOpen(false)}
+                              className="text-[11px] font-bold uppercase tracking-wider text-slate-700 hover:text-[#0F766E] transition-colors tabular-nums"
+                            >
+                              {category.label} ({categoryTools.length})
+                            </Link>
+                            <Link
+                              href={`/categories/${category.id}`}
+                              prefetch={false}
+                              role="menuitem"
+                              onClick={() => setDropdownOpen(false)}
+                              className="text-[11px] font-semibold text-[#0F766E] hover:underline"
+                            >
+                              ดูหมวดนี้ →
+                            </Link>
+                          </div>
                           <div className="grid grid-cols-2 gap-1.5">
-                            {categoryTools.slice(0, 12).map((tool) => {
+                            {categoryTools.slice(0, 10).map((tool) => {
                               const active = pathname === tool.href;
                               return (
                                 <Link
@@ -221,17 +266,16 @@ export function Navbar() {
                               );
                             })}
                           </div>
-                          {categoryTools.length > 12 && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setDropdownOpen(false);
-                                openPalette();
-                              }}
-                              className="mt-1.5 w-full rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-center text-[11px] font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer tabular-nums"
+                          {categoryTools.length > 10 && (
+                            <Link
+                              href={`/categories/${category.id}`}
+                              prefetch={false}
+                              role="menuitem"
+                              onClick={() => setDropdownOpen(false)}
+                              className="mt-1.5 block w-full rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-center text-[11px] font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors tabular-nums"
                             >
-                              + อีก {categoryTools.length - 12} เครื่องมือในหมวดนี้ — กดค้นหาทั้งหมด (Ctrl K)
-                            </button>
+                              + ดูทั้งหมดในหมวดนี้ ({categoryTools.length} รายการ) →
+                            </Link>
                           )}
                         </div>
                       );
@@ -241,6 +285,38 @@ export function Navbar() {
               </div>
             )}
           </div>
+
+          <Link
+            href="/collections"
+            prefetch={false}
+            onClick={() => setDropdownOpen(false)}
+            className={`rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+              pathname.startsWith("/collections")
+                ? "bg-[#F0FDFA] text-[#0F766E]"
+                : "text-slate-600 hover:bg-slate-100 hover:text-[#1E293B]"
+            }`}
+          >
+            ชุดเครื่องมือ
+          </Link>
+
+          <Link
+            href="/saved"
+            prefetch={false}
+            onClick={() => setDropdownOpen(false)}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+              pathname === "/saved"
+                ? "bg-[#F0FDFA] text-[#0F766E]"
+                : "text-slate-600 hover:bg-slate-100 hover:text-[#1E293B]"
+            }`}
+          >
+            <Bookmark className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>ที่บันทึกไว้</span>
+            {favorites.length > 0 && (
+              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#0F766E] px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                {favorites.length}
+              </span>
+            )}
+          </Link>
 
           {/* Command Palette Search Button (Desktop) */}
           <button
@@ -262,6 +338,26 @@ export function Navbar() {
 
         {/* Right Controls */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Mobile Saved Trigger */}
+          <Link
+            href="/saved"
+            prefetch={false}
+            onClick={closeMobile}
+            aria-label={
+              favorites.length > 0
+                ? `ที่บันทึกไว้ (${favorites.length} รายการ)`
+                : "ที่บันทึกไว้"
+            }
+            className="relative inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/90 text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors"
+          >
+            <Bookmark className="h-4 w-4" strokeWidth={1.75} />
+            {favorites.length > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0F766E] px-1 text-[10px] font-bold text-white tabular-nums">
+                {favorites.length}
+              </span>
+            )}
+          </Link>
+
           {/* Mobile Search Trigger */}
           <button
             type="button"
@@ -335,19 +431,68 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Home Link */}
-            <Link
-              href="/"
-              onClick={closeMobile}
-              className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold tabular-nums ${
-                pathname === "/"
-                  ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
-                  : "bg-[#F8FAFC] text-[#1E293B] hover:bg-slate-100"
-              }`}
-            >
-              <Home className="h-4 w-4 text-[#0F766E]" strokeWidth={1.75} />
-              <span>หน้าหลัก — รวมทั้งหมด ({TOOL_COUNT})</span>
-            </Link>
+            {/* Home, Hub, Collections & Saved Quick Links */}
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/"
+                prefetch={false}
+                onClick={closeMobile}
+                className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold ${
+                  pathname === "/"
+                    ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
+                    : "bg-[#F8FAFC] text-[#1E293B] hover:bg-slate-100"
+                }`}
+              >
+                <Home className="h-4 w-4 text-[#0F766E]" strokeWidth={1.75} />
+                <span>หน้าหลัก</span>
+              </Link>
+              <Link
+                href="/tools"
+                prefetch={false}
+                onClick={closeMobile}
+                className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold tabular-nums ${
+                  pathname === "/tools"
+                    ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
+                    : "bg-[#F8FAFC] text-[#1E293B] hover:bg-slate-100"
+                }`}
+              >
+                <Compass className="h-4 w-4 text-[#0F766E]" strokeWidth={1.75} />
+                <span>ทั้งหมด ({TOOL_COUNT})</span>
+              </Link>
+              <Link
+                href="/collections"
+                prefetch={false}
+                onClick={closeMobile}
+                className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold ${
+                  pathname.startsWith("/collections")
+                    ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
+                    : "bg-[#F8FAFC] text-[#1E293B] hover:bg-slate-100"
+                }`}
+              >
+                <Layers className="h-4 w-4 text-[#0F766E]" strokeWidth={1.75} />
+                <span>ชุดเครื่องมือ</span>
+              </Link>
+              <Link
+                href="/saved"
+                prefetch={false}
+                onClick={closeMobile}
+                className={`flex min-h-[44px] items-center justify-between gap-1.5 rounded-xl px-3 py-2 text-xs font-bold ${
+                  pathname === "/saved"
+                    ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
+                    : "bg-[#F8FAFC] text-[#1E293B] hover:bg-slate-100"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Bookmark className="h-4 w-4 text-[#0F766E]" strokeWidth={1.75} />
+                  <span>ที่บันทึกไว้</span>
+                </span>
+                {favorites.length > 0 && (
+                  <span className="rounded-full bg-[#0F766E] px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                    {favorites.length}
+                  </span>
+                )}
+              </Link>
+            </div>
 
             {/* Search Results OR Collapsible Categories */}
             {mobileSearch.trim() ? (
@@ -435,11 +580,14 @@ export function Navbar() {
                               </Link>
                             );
                           })}
-                          {catTools.length > 12 && (
-                            <p className="px-3 py-2 text-[11px] font-medium text-[#0F766E] tabular-nums">
-                              + อีก {catTools.length - 12} เครื่องมือ — พิมพ์ค้นหาในช่องด้านบนได้เลย
-                            </p>
-                          )}
+                          <Link
+                            href={`/categories/${category.id}`}
+                            prefetch={false}
+                            onClick={closeMobile}
+                            className="mt-1 flex min-h-[40px] items-center justify-center rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors tabular-nums"
+                          >
+                            ดูทั้งหมดในหมวดนี้ ({catTools.length} รายการ) →
+                          </Link>
                         </div>
                       )}
                     </div>

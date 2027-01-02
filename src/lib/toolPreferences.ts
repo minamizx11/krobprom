@@ -6,7 +6,7 @@ const FAVORITES_KEY = "krobprom_favorite_tools_v1";
 const RECENT_KEY = "krobprom_recent_tools_v1";
 const PREFS_EVENT = "krobprom-tool-prefs-change";
 const EMPTY_JSON = "[]";
-const MAX_RECENT = 6;
+const MAX_RECENT = 10;
 
 function subscribePrefs(callback: () => void) {
   if (typeof window === "undefined") return () => {};
