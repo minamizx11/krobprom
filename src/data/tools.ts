@@ -1,3 +1,5 @@
+import { UNIVERSAL_TOOL_ITEMS } from "./catalog1000";
+
 export type ToolCategory =
   | "docs-gov"
   | "rights-consumer"
@@ -3250,6 +3252,7 @@ export const TOOLS: ToolItem[] = [
     keywords: ["FIRE", "เกษียณเร็ว", "อิสรภาพทางการเงิน", "กฎ 4%", "วางแผนเกษียณ"],
     highlights: ["คำนวณ FIRE Number ตามกฎ 4% (ปรับ SWR ได้)", "จำลองอายุที่บรรลุอิสรภาพทางการเงิน", "แสดงแถบความคืบหน้าพอร์ตปัจจุบัน"],
   },
+  ...UNIVERSAL_TOOL_ITEMS,
 ];
 
 export function getCategoryLabel(category: ToolCategory): string {

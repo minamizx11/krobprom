@@ -151,7 +151,7 @@ export function Navbar() {
                           {category.label} ({categoryTools.length})
                         </p>
                         <div className="grid grid-cols-2 gap-1.5">
-                          {categoryTools.map((tool) => {
+                          {categoryTools.slice(0, 12).map((tool) => {
                             const active = pathname === tool.href;
                             return (
                               <Link
@@ -181,6 +181,18 @@ export function Navbar() {
                             );
                           })}
                         </div>
+                        {categoryTools.length > 12 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDropdownOpen(false);
+                              openPalette();
+                            }}
+                            className="mt-1.5 w-full rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-center text-[11px] font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer tabular-nums"
+                          >
+                            + อีก {categoryTools.length - 12} เครื่องมือในหมวดนี้ — กดค้นหาทั้งหมด (Ctrl K)
+                          </button>
+                        )}
                       </div>
                     );
                   })}
@@ -356,7 +368,7 @@ export function Navbar() {
 
                       {isOpen && (
                         <div className="border-t border-[#E2E8F0] bg-white px-2 py-1.5 space-y-0.5 max-h-64 overflow-y-auto">
-                          {catTools.map((tool) => {
+                          {catTools.slice(0, 12).map((tool) => {
                             const active = pathname === tool.href;
                             return (
                               <Link
@@ -377,6 +389,11 @@ export function Navbar() {
                               </Link>
                             );
                           })}
+                          {catTools.length > 12 && (
+                            <p className="px-3 py-2 text-[11px] font-medium text-[#0F766E] tabular-nums">
+                              + อีก {catTools.length - 12} เครื่องมือ — พิมพ์ค้นหาในช่องด้านบนได้เลย
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>

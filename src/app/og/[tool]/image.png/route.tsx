@@ -1,10 +1,22 @@
-import { TOOLS, getCategoryLabel } from "@/data/tools";
+import {
+  TOOLS,
+  TOOL_CATEGORIES,
+  getCategoryLabel,
+  type ToolCategory,
+} from "@/data/tools";
+import { UNIVERSAL_SLUGS_SET } from "@/data/catalog1000";
 import { createOgImageResponse } from "@/lib/ogCard";
 
 export const dynamic = "force-static";
 
 export function generateStaticParams() {
-  return TOOLS.map((tool) => ({ tool: tool.slug }));
+  const coreParams = TOOLS.filter((tool) => !UNIVERSAL_SLUGS_SET.has(tool.slug)).map(
+    (tool) => ({ tool: tool.slug })
+  );
+  const categoryParams = TOOL_CATEGORIES.map((cat) => ({
+    tool: `cat-${cat.id}`,
+  }));
+  return [...coreParams, ...categoryParams];
 }
 
 export async function GET(
@@ -12,6 +24,20 @@ export async function GET(
   context: { params: Promise<{ tool: string }> }
 ) {
   const { tool: slug } = await context.params;
+
+  if (slug.startsWith("cat-")) {
+    const catId = slug.slice(4) as ToolCategory;
+    const catMeta = TOOL_CATEGORIES.find((c) => c.id === catId);
+    if (catMeta) {
+      return createOgImageResponse({
+        title: `หมวด${catMeta.label}`,
+        subtitle: catMeta.description,
+        categoryLabel: `KrobProm • ${TOOLS.length} เครื่องมือฟรี`,
+        badgeText: "Client-side 100% • ไม่อัปโหลดไฟล์",
+      });
+    }
+  }
+
   const tool = TOOLS.find((t) => t.slug === slug);
 
   if (!tool) {

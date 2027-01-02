@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TOOLS } from "@/data/tools";
+import { UNIVERSAL_SLUGS_SET } from "@/data/catalog1000";
 
 export function createToolMetadata(
   slug: string,
@@ -11,7 +12,10 @@ export function createToolMetadata(
     overrides?.description ??
     tool?.description ??
     "ชุดเครื่องมือจัดการเอกสาร ราชการ และสิทธิคนไทยแบบ Client-side 100%";
-  const ogImageUrl = `/og/${encodeURIComponent(slug)}/image.png`;
+  const ogImageUrl =
+    tool && UNIVERSAL_SLUGS_SET.has(slug)
+      ? `/og/cat-${encodeURIComponent(tool.category)}/image.png`
+      : `/og/${encodeURIComponent(slug)}/image.png`;
 
   return {
     title,

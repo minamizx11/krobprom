@@ -85,11 +85,19 @@ export function HomeClient() {
   );
   const [userQuery, setUserQuery] = useState<string | null>(null);
   const query = userQuery ?? urlQuery;
-  const setQuery = (next: string) => setUserQuery(next);
+  const [visibleCount, setVisibleCount] = useState<number>(24);
+  const setQuery = (next: string) => {
+    setUserQuery(next);
+    setVisibleCount(24);
+  };
 
-  const [selectedCategory, setSelectedCategory] = useState<"all" | ToolCategory>(
+  const [selectedCategory, setSelectedCategoryRaw] = useState<"all" | ToolCategory>(
     "all"
   );
+  const setSelectedCategory = (next: "all" | ToolCategory) => {
+    setSelectedCategoryRaw(next);
+    setVisibleCount(24);
+  };
 
   const heroShortcuts = useMemo(
     () =>
@@ -195,7 +203,7 @@ export function HomeClient() {
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="ค้นหาจาก 200 เครื่องมือ เช่น ขีดคร่อมบัตร, ภาษี, PDF, ค่าไฟ TOU..."
+                    placeholder={`ค้นหาจาก ${TOOLS.length} เครื่องมือ เช่น ขีดคร่อมบัตร, ภาษี, PDF, TCAS, เงินเดือน...`}
                     aria-label="ค้นหาเครื่องมือ"
                     className="w-full rounded-xl bg-transparent py-3 pl-12 pr-12 text-sm sm:text-base text-[#1E293B] placeholder:text-slate-400 focus:outline-none"
                   />
@@ -515,8 +523,9 @@ export function HomeClient() {
             </button>
           </div>
         ) : (
+          <>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTools.map((tool) => {
+            {filteredTools.slice(0, visibleCount).map((tool) => {
               const isPinned = favorites.includes(tool.slug);
               return (
                 <Link
@@ -589,6 +598,25 @@ export function HomeClient() {
               );
             })}
           </div>
+          {filteredTools.length > visibleCount && (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 24)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#0F766E] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#115E59] transition-colors cursor-pointer tabular-nums"
+              >
+                โหลดเพิ่มอีก 24 รายการ (เหลืออีก {filteredTools.length - visibleCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filteredTools.length)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer tabular-nums"
+              >
+                แสดงทั้งหมด ({filteredTools.length} รายการ)
+              </button>
+            </div>
+          )}
+          </>
         )}
       </section>
 
