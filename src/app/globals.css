@@ -165,103 +165,103 @@ input[type="range"] {
   color: #F1F5F9;
 }
 
-.dark .bg-white:not(.keep-light) {
+.dark .bg-white:not(.keep-light):not(.keep-light *) {
   background-color: #111827 !important;
 }
 
-.dark .bg-white\/95:not(.keep-light),
-.dark .bg-white\/90:not(.keep-light),
-.dark .bg-white\/80:not(.keep-light) {
+.dark .bg-white\/95:not(.keep-light):not(.keep-light *),
+.dark .bg-white\/90:not(.keep-light):not(.keep-light *),
+.dark .bg-white\/80:not(.keep-light):not(.keep-light *) {
   background-color: rgba(17, 24, 39, 0.94) !important;
 }
 
-.dark .bg-\[\#F8FAFC\]:not(.keep-light) {
+.dark .bg-\[\#F8FAFC\]:not(.keep-light):not(.keep-light *) {
   background-color: #0B1120 !important;
 }
 
-.dark .bg-slate-100:not(.keep-light),
-.dark .bg-slate-50:not(.keep-light) {
+.dark .bg-slate-100:not(.keep-light):not(.keep-light *),
+.dark .bg-slate-50:not(.keep-light):not(.keep-light *) {
   background-color: #1E293B !important;
 }
 
-.dark .bg-\[\#F0FDFA\]:not(.keep-light),
-.dark .bg-\[\#F0FDFA\]\/50:not(.keep-light),
-.dark .bg-\[\#F0FDFA\]\/60:not(.keep-light) {
+.dark .bg-\[\#F0FDFA\]:not(.keep-light):not(.keep-light *),
+.dark .bg-\[\#F0FDFA\]\/50:not(.keep-light):not(.keep-light *),
+.dark .bg-\[\#F0FDFA\]\/60:not(.keep-light):not(.keep-light *) {
   background-color: #042F2E !important;
 }
 
-.dark .bg-\[\#FFFBEB\]:not(.keep-light),
-.dark .bg-\[\#FFFBEB\]\/60:not(.keep-light),
-.dark .bg-\[\#FFFBEB\]\/70:not(.keep-light) {
+.dark .bg-\[\#FFFBEB\]:not(.keep-light):not(.keep-light *),
+.dark .bg-\[\#FFFBEB\]\/60:not(.keep-light):not(.keep-light *),
+.dark .bg-\[\#FFFBEB\]\/70:not(.keep-light):not(.keep-light *) {
   background-color: #2A1604 !important;
 }
 
-.dark .from-\[\#F0FDFA\]:not(.keep-light) {
+.dark .from-\[\#F0FDFA\]:not(.keep-light):not(.keep-light *) {
   --tw-gradient-from: #042F2E !important;
   --tw-gradient-via: #0B1120 !important;
   --tw-gradient-to: #0B1120 !important;
 }
 
 /* Borders */
-.dark .border-\[\#E2E8F0\]:not(.keep-light),
-.dark .border-\[\#CBD5E1\]:not(.keep-light),
-.dark .border-slate-300:not(.keep-light) {
+.dark .border-\[\#E2E8F0\]:not(.keep-light):not(.keep-light *),
+.dark .border-\[\#CBD5E1\]:not(.keep-light):not(.keep-light *),
+.dark .border-slate-300:not(.keep-light):not(.keep-light *) {
   border-color: #1E293B !important;
 }
 
-.dark .border-\[\#99F6E4\]:not(.keep-light) {
+.dark .border-\[\#99F6E4\]:not(.keep-light):not(.keep-light *) {
   border-color: #115E59 !important;
 }
 
-.dark .border-\[\#FDE68A\]:not(.keep-light) {
+.dark .border-\[\#FDE68A\]:not(.keep-light):not(.keep-light *) {
   border-color: #92400E !important;
 }
 
-.dark .divide-\[\#E2E8F0\] > :not([hidden]) ~ :not([hidden]) {
+.dark .divide-\[\#E2E8F0\]:not(.keep-light):not(.keep-light *) > :not([hidden]) ~ :not([hidden]) {
   border-color: #1E293B !important;
 }
 
 /* Typography contrast */
-.dark .text-\[\#1E293B\]:not(.keep-light) {
+.dark .text-\[\#1E293B\]:not(.keep-light):not(.keep-light *) {
   color: #F1F5F9 !important;
 }
 
-.dark .text-slate-700:not(.keep-light) {
+.dark .text-slate-700:not(.keep-light):not(.keep-light *) {
   color: #E2E8F0 !important;
 }
 
-.dark .text-slate-600:not(.keep-light) {
+.dark .text-slate-600:not(.keep-light):not(.keep-light *) {
   color: #CBD5E1 !important;
 }
 
-.dark .text-slate-500:not(.keep-light) {
+.dark .text-slate-500:not(.keep-light):not(.keep-light *) {
   color: #94A3B8 !important;
 }
 
-.dark .text-\[\#0F766E\]:not(.keep-light) {
+.dark .text-\[\#0F766E\]:not(.keep-light):not(.keep-light *) {
   color: #2DD4BF !important;
 }
 
-.dark .text-\[\#115E59\]:not(.keep-light) {
+.dark .text-\[\#115E59\]:not(.keep-light):not(.keep-light *) {
   color: #5EEAD4 !important;
 }
 
-.dark .text-amber-950:not(.keep-light),
-.dark .text-amber-950\/85:not(.keep-light),
-.dark .text-amber-950\/80:not(.keep-light),
-.dark .text-amber-900\/80:not(.keep-light) {
+.dark .text-amber-950:not(.keep-light):not(.keep-light *),
+.dark .text-amber-950\/85:not(.keep-light):not(.keep-light *),
+.dark .text-amber-950\/80:not(.keep-light):not(.keep-light *),
+.dark .text-amber-900\/80:not(.keep-light):not(.keep-light *) {
   color: #FEF3C7 !important;
 }
 
-.dark .text-\[\#B45309\]:not(.keep-light),
-.dark .text-\[\#92400E\]:not(.keep-light) {
+.dark .text-\[\#B45309\]:not(.keep-light):not(.keep-light *),
+.dark .text-\[\#92400E\]:not(.keep-light):not(.keep-light *) {
   color: #FBBF24 !important;
 }
 
 /* Form controls in Dark Mode */
-.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.keep-light),
-.dark select:not(.keep-light),
-.dark textarea:not(.keep-light) {
+.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.keep-light):not(.keep-light *),
+.dark select:not(.keep-light):not(.keep-light *),
+.dark textarea:not(.keep-light):not(.keep-light *) {
   background-color: #0F172A !important;
   color: #F1F5F9 !important;
   border-color: #334155 !important;
@@ -273,13 +273,13 @@ input[type="range"] {
 }
 
 /* Hover states in Dark Mode */
-.dark .hover\:bg-slate-50:hover:not(.keep-light),
-.dark .hover\:bg-slate-100:hover:not(.keep-light),
-.dark .hover\:bg-\[\#F8FAFC\]:hover:not(.keep-light) {
+.dark .hover\:bg-slate-50:hover:not(.keep-light):not(.keep-light *),
+.dark .hover\:bg-slate-100:hover:not(.keep-light):not(.keep-light *),
+.dark .hover\:bg-\[\#F8FAFC\]:hover:not(.keep-light):not(.keep-light *) {
   background-color: #1E293B !important;
 }
 
-.dark .hover\:bg-\[\#CCFBF1\]:hover:not(.keep-light) {
+.dark .hover\:bg-\[\#CCFBF1\]:hover:not(.keep-light):not(.keep-light *) {
   background-color: #115E59 !important;
 }
 

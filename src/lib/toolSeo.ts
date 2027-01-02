@@ -91,6 +91,21 @@ const CUSTOM_TOOL_FAQS: Partial<Record<string, ToolFaqItem[]>> = {
   ],
 };
 
+const TOOL_INDEX_MAP: ReadonlyMap<string, number> = new Map(
+  TOOLS.map((t, index) => [t.id, index])
+);
+
+const TOOL_BY_HREF_MAP: ReadonlyMap<string, ToolItem> = new Map(
+  TOOLS.map((t) => [t.href, t])
+);
+
+const TOOL_NORMALIZED_KEYWORDS: ReadonlyMap<string, string[]> = new Map(
+  TOOLS.map((t) => [
+    t.id,
+    t.keywords.map((k) => k.trim().toLowerCase()).filter(Boolean),
+  ])
+);
+
 export function getCategoryLabel(category: ToolCategory): string {
   return CATEGORY_LABEL_MAP[category] ?? "เครื่องมือทั่วไป";
 }
@@ -98,7 +113,7 @@ export function getCategoryLabel(category: ToolCategory): string {
 export function getToolByPathname(pathname: string | null | undefined): ToolItem | undefined {
   if (!pathname) return undefined;
   const normalized = pathname.replace(/\/+$/, "");
-  return TOOLS.find((t) => t.href === normalized);
+  return TOOL_BY_HREF_MAP.get(normalized);
 }
 
 /**
@@ -106,31 +121,31 @@ export function getToolByPathname(pathname: string | null | undefined): ToolItem
  * Avoids randomness so SSG/SSR HTML matches client hydration identically.
  */
 export function getRelatedTools(currentTool: ToolItem, limit = 6): ToolItem[] {
-  const currentIndex = TOOLS.findIndex((t) => t.id === currentTool.id);
+  const currentIndex = TOOL_INDEX_MAP.get(currentTool.id) ?? -1;
   const currentKeywords = new Set(
-    currentTool.keywords.map((k) => k.trim().toLowerCase()).filter(Boolean)
+    TOOL_NORMALIZED_KEYWORDS.get(currentTool.id) ??
+      currentTool.keywords.map((k) => k.trim().toLowerCase()).filter(Boolean)
   );
+  const currentLongKeywords = [...currentKeywords].filter((k) => k.length >= 3);
   const total = TOOLS.length;
 
-  const scored = TOOLS.filter((t) => t.id !== currentTool.id).map((candidate) => {
-    let score = 0;
+  const scored: Array<{ candidate: ToolItem; score: number; cyclicDistance: number }> = [];
 
-    if (candidate.category === currentTool.category) {
-      score += 10;
-    }
+  for (let candidateIndex = 0; candidateIndex < total; candidateIndex++) {
+    const candidate = TOOLS[candidateIndex];
+    if (candidate.id === currentTool.id) continue;
 
-    for (const kw of candidate.keywords) {
-      const normalizedKw = kw.trim().toLowerCase();
-      if (!normalizedKw) continue;
+    let score = candidate.category === currentTool.category ? 10 : 0;
+    const candidateKeywords = TOOL_NORMALIZED_KEYWORDS.get(candidate.id) ?? [];
+
+    for (let i = 0; i < candidateKeywords.length; i++) {
+      const normalizedKw = candidateKeywords[i];
       if (currentKeywords.has(normalizedKw)) {
         score += 6;
-      } else {
-        for (const ckw of currentKeywords) {
-          if (
-            normalizedKw.length >= 3 &&
-            ckw.length >= 3 &&
-            (normalizedKw.includes(ckw) || ckw.includes(normalizedKw))
-          ) {
+      } else if (normalizedKw.length >= 3) {
+        for (let j = 0; j < currentLongKeywords.length; j++) {
+          const ckw = currentLongKeywords[j];
+          if (normalizedKw.includes(ckw) || ckw.includes(normalizedKw)) {
             score += 3;
             break;
           }
@@ -138,16 +153,15 @@ export function getRelatedTools(currentTool: ToolItem, limit = 6): ToolItem[] {
       }
     }
 
-    const candidateIndex = TOOLS.findIndex((t) => t.id === candidate.id);
     // Cyclic forward distance ensures every tool links to distinct neighbors
-    // rather than all 100 pages only linking to the first 6 items in each category.
+    // rather than all pages only linking to the first 6 items in each category.
     const cyclicDistance =
       currentIndex >= 0
         ? (candidateIndex - currentIndex + total) % total
         : candidateIndex;
 
-    return { candidate, score, cyclicDistance };
-  });
+    scored.push({ candidate, score, cyclicDistance });
+  }
 
   scored.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;

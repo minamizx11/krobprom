@@ -331,7 +331,7 @@ export function HomeClient() {
                 role="tab"
                 aria-selected={selectedCategory === "all"}
                 onClick={() => setSelectedCategory("all")}
-                className={`shrink-0 whitespace-nowrap min-h-[40px] rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
+                className={`shrink-0 whitespace-nowrap min-h-[44px] rounded-xl px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
                   selectedCategory === "all"
                     ? "bg-[#0F766E] text-white shadow-[0_6px_16px_-4px_rgba(15,118,110,0.45)]"
                     : "text-slate-600 hover:bg-white/70 hover:text-[#0F766E]"
@@ -349,7 +349,7 @@ export function HomeClient() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`shrink-0 whitespace-nowrap min-h-[40px] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
+                    className={`shrink-0 whitespace-nowrap min-h-[44px] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums ${
                       active
                         ? "bg-[#0F766E] text-white shadow-[0_6px_16px_-4px_rgba(15,118,110,0.45)]"
                         : "text-slate-600 hover:bg-white/70 hover:text-[#0F766E]"
@@ -551,7 +551,7 @@ export function HomeClient() {
                             : `ปักหมุด ${tool.shortName}`
                         }
                         title={isPinned ? "เลิกปักหมุด" : "ปักหมุดรายการโปรด"}
-                        className={`rounded-xl p-2 border transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                           isPinned
                             ? "border-[#FDE68A] bg-[#FFFBEB] text-[#D97706]"
                             : "border-transparent text-slate-300 hover:border-[#E2E8F0] hover:text-[#D97706]"

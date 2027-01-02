@@ -32,5 +32,5 @@ export default async function UniversalToolPage({
   if (!spec) {
     notFound();
   }
-  return <UniversalToolClient spec={spec} />;
+  return <UniversalToolClient key={spec.slug} spec={spec} />;
 }

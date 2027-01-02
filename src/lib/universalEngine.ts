@@ -203,7 +203,25 @@ export function evaluateFormula(
 
     case "ratio_pct": {
       const a = get(0);
-      const b = Math.max(0.0001, get(1, 1));
+      const b = get(1, 1);
+      if (b <= 0) {
+        return [
+          {
+            label: rLabel,
+            value: "กรุณากรอกค่าฐานมากกว่า 0",
+            subtext: "ไม่สามารถหารด้วย 0 หรือค่าติดลบได้",
+            highlight: true,
+          },
+          {
+            label: sLabel,
+            value: `0 ${unit}`.trim(),
+          },
+          {
+            label: tLabel,
+            value: "0 เท่า",
+          },
+        ];
+      }
       const pct = (a / b) * 100;
       const diff = b - a;
       const mult = a / b;
@@ -215,7 +233,11 @@ export function evaluateFormula(
         },
         {
           label: sLabel,
-          value: `${formatNumber(diff, 2)} ${unit}`.trim(),
+          value: `${formatNumber(Math.abs(diff), 2)} ${unit}`.trim(),
+          subtext:
+            diff >= 0
+              ? "ส่วนต่างคงเหลือเทียบฐาน"
+              : "เกินกว่าฐานเปรียบเทียบ",
         },
         {
           label: tLabel,
@@ -228,15 +250,38 @@ export function evaluateFormula(
       const principal = Math.max(0, get(0));
       const monthly = Math.max(0, get(1));
       const annualRate = Math.max(0, get(2)) / 100;
-      const years = Math.max(0.1, get(3, 1));
+      const years = Math.max(0, get(3, 1));
       const n = Math.round(years * 12);
       const r = annualRate / 12;
-      const fvPrincipal = principal * Math.pow(1 + r, n);
+      const factor = n > 0 ? Math.pow(1 + r, n) : 1;
+      const fvPrincipal = principal * factor;
       const fvMonthly =
-        r > 0 ? monthly * ((Math.pow(1 + r, n) - 1) / r) : monthly * n;
+        n === 0
+          ? 0
+          : r > 0
+            ? monthly * ((factor - 1) / r)
+            : monthly * n;
       const total = fvPrincipal + fvMonthly;
       const invested = principal + monthly * n;
-      const gain = total - invested;
+      if (!Number.isFinite(total)) {
+        return [
+          {
+            label: rLabel,
+            value: "ค่าเกินขอบเขตการคำนวณ",
+            subtext: "กรุณาลดอัตราดอกเบี้ยหรือจำนวนปีลง",
+            highlight: true,
+          },
+          {
+            label: sLabel,
+            value: `${formatNumber(invested, 0)} ${unit || "บาท"}`,
+          },
+          {
+            label: tLabel,
+            value: "-",
+          },
+        ];
+      }
+      const gain = Math.max(0, total - invested);
       return [
         {
           label: rLabel,
@@ -263,10 +308,12 @@ export function evaluateFormula(
       const annualRate = Math.max(0, get(1)) / 100;
       const months = Math.max(1, Math.round(get(2, 12)));
       const r = annualRate / 12;
+      const factor = r > 0 ? Math.pow(1 + r, months) : 1;
       const pmt =
         r > 0
-          ? (amount * r * Math.pow(1 + r, months)) /
-            (Math.pow(1 + r, months) - 1)
+          ? Number.isFinite(factor)
+            ? (amount * r * factor) / (factor - 1)
+            : amount * r
           : amount / months;
       const totalPaid = pmt * months;
       const totalInterest = Math.max(0, totalPaid - amount);
@@ -290,16 +337,21 @@ export function evaluateFormula(
 
     case "break_even": {
       const fixedCost = Math.max(0, get(0));
-      const price = Math.max(0.01, get(1, 100));
+      const price = Math.max(0, get(1, 100));
       const varCost = Math.max(0, get(2));
       const cm = price - varCost;
       const bepUnits = cm > 0 ? Math.ceil(fixedCost / cm) : 0;
       const bepRevenue = bepUnits * price;
-      const marginPct = (cm / price) * 100;
+      const marginPct = price > 0 ? (cm / price) * 100 : 0;
       return [
         {
           label: rLabel,
-          value: cm > 0 ? `${formatNumber(bepUnits, 0)} ${unit || "ชิ้น"}` : "ราคาขายต่ำกว่าต้นทุนผันแปร",
+          value:
+            price <= 0
+              ? "กรุณากรอกราคาขายมากกว่า 0"
+              : cm > 0
+                ? `${formatNumber(bepUnits, 0)} ${unit || "ชิ้น"}`
+                : "ราคาขายต่ำกว่าต้นทุนผันแปร",
           highlight: true,
         },
         {
@@ -317,7 +369,7 @@ export function evaluateFormula(
       let weightedSum = 0;
       let totalWeight = 0;
       for (let i = 0; i < config.fields.length; i++) {
-        const w = config.fields[i].weight ?? 1;
+        const w = Math.max(0, config.fields[i].weight ?? 1);
         weightedSum += get(i) * w;
         totalWeight += w;
       }
@@ -348,11 +400,31 @@ export function evaluateFormula(
 
     case "rate_time": {
       const total = Math.max(0, get(0));
-      const rate = Math.max(0.0001, get(1, 1));
+      const rate = get(1, 1);
       const factor = Number(p.factor ?? 1);
+      const perDayUnit = config.fields[0]?.unit ?? "";
+      const perDay = total / Math.max(1, get(2, 7));
+      if (rate <= 0) {
+        return [
+          {
+            label: rLabel,
+            value: "กรุณากรอกตัวหารมากกว่า 0",
+            subtext: "อัตราหรือจำนวนต่อหน่วยต้องมากกว่า 0",
+            highlight: true,
+          },
+          {
+            label: sLabel,
+            value: `0 ${unit}`.trim(),
+            subtext: "รวมเวลาเผื่อ 15%",
+          },
+          {
+            label: tLabel,
+            value: `${formatNumber(perDay, 2)} ${perDayUnit}/รอบ`.trim(),
+          },
+        ];
+      }
       const timeNeeded = (total / rate) * factor;
       const bufferTime = timeNeeded * 1.15;
-      const perDay = total / Math.max(1, get(2, 7));
       return [
         {
           label: rLabel,
@@ -362,24 +434,45 @@ export function evaluateFormula(
         {
           label: sLabel,
           value: `${formatNumber(bufferTime, 2)} ${unit}`.trim(),
-          subtext: "รวมเวลาเผื่อ 15%",
+          subtext: "รวมเผื่อ 15%",
         },
         {
           label: tLabel,
-          value: `${formatNumber(perDay, 2)} ต่อรอบ`,
+          value: `${formatNumber(perDay, 2)} ${perDayUnit}/รอบ`.trim(),
         },
       ];
     }
 
     case "energy_cost": {
-      const power = Math.max(0, get(0));
-      const hours = Math.max(0, get(1));
-      const days = Math.max(1, get(2, 30));
-      const rate = Math.max(0, get(3, 4.18));
-      const scale = Number(p.scale ?? 1000);
-      const unitsUsed = (power * hours * days) / scale;
-      const cost = unitsUsed * rate;
+      const scale = Math.max(1e-9, Number(p.scale ?? 1000));
+      let unitsUsed = 0;
+      let cost = 0;
+      let days = 30;
+      if (config.fields.length >= 4) {
+        const power = Math.max(0, get(0));
+        const hours = Math.max(0, get(1));
+        days = Math.max(1, get(2, 30));
+        const rate = Math.max(0, get(3, 4.18));
+        unitsUsed = (power * hours * days) / scale;
+        cost = unitsUsed * rate;
+      } else if (config.fields.length === 3) {
+        const a = Math.max(0, get(0));
+        const b = Math.max(0, get(1));
+        const c = Math.max(0, get(2));
+        days = Math.max(1, b);
+        unitsUsed = (a * b) / scale;
+        cost = unitsUsed * c;
+      } else {
+        const a = Math.max(0, get(0));
+        const b = Math.max(0, get(1));
+        days = Math.max(1, b);
+        unitsUsed = a / scale;
+        cost = unitsUsed * b;
+      }
+      const isMoney = !unit || unit.includes("บาท");
+      const baseUnit = unit ? unit.split("/")[0].trim() : "บาท";
       const yearly = cost * (365 / days);
+      const perDayAvg = cost / days;
       return [
         {
           label: rLabel,
@@ -392,7 +485,9 @@ export function evaluateFormula(
         },
         {
           label: tLabel,
-          value: `${formatNumber(yearly, 0)} บาท/ปี`,
+          value: isMoney
+            ? `${formatNumber(yearly, 0)} บาท/ปี`
+            : `${formatNumber(perDayAvg, 2)} ${baseUnit}/รอบ`,
         },
       ];
     }
@@ -400,7 +495,7 @@ export function evaluateFormula(
     case "unit_economics": {
       const revenue = Math.max(0, get(0));
       const cost = Math.max(0, get(1));
-      const qty = Math.max(1, get(2, 1));
+      const qty = Math.max(1, config.fields.length >= 3 ? get(2, 1) : 1);
       const profit = (revenue - cost) * qty;
       const margin = revenue > 0 ? ((revenue - cost) / revenue) * 100 : 0;
       const roi = cost > 0 ? ((revenue - cost) / cost) * 100 : 0;
@@ -428,6 +523,7 @@ export function evaluateFormula(
       const taxAmount = (gross * ratePct) / 100;
       const net = gross - taxAmount - extra;
       const effectivePct = gross > 0 ? ((gross - net) / gross) * 100 : 0;
+      const baseUnit = unit ? unit.split("/")[0].trim() : "บาท";
       return [
         {
           label: rLabel,
@@ -436,7 +532,7 @@ export function evaluateFormula(
         },
         {
           label: sLabel,
-          value: `${formatNumber(taxAmount, 2)} บาท`,
+          value: `${formatNumber(taxAmount, 2)} ${baseUnit}`,
         },
         {
           label: tLabel,
@@ -446,14 +542,57 @@ export function evaluateFormula(
     }
 
     case "science_law": {
-      const a = get(0, 1);
-      const b = get(1, 1);
-      const c = Math.max(0.0001, get(2, 1));
       const k = Number(p.k ?? 1);
       const pa = Number(p.pa ?? 1);
       const pb = Number(p.pb ?? 1);
       const pc = Number(p.pc ?? 0);
-      const res = (k * Math.pow(a, pa) * Math.pow(b, pb)) / Math.pow(c, pc);
+      const a = get(0, 1);
+      const b = pb !== 0 ? get(1, 1) : 1;
+      const cIdx = pb === 0 ? 1 : 2;
+      const rawC = pc !== 0 ? get(cIdx, 1) : 1;
+      if (pc > 0 && rawC <= 0) {
+        return [
+          {
+            label: rLabel,
+            value: "กรุณากรอกตัวหารมากกว่า 0",
+            subtext: "ไม่สามารถหารด้วย 0 หรือค่าติดลบได้",
+            highlight: true,
+          },
+          {
+            label: sLabel,
+            value: `0 ${unit}`.trim(),
+            subtext: "กรณีเพิ่มขนาด 2 เท่า",
+          },
+          {
+            label: tLabel,
+            value: `0 ${unit}`.trim(),
+            subtext: "กรณีลดขนาดครึ่งหนึ่ง",
+          },
+        ];
+      }
+      const denom = pc !== 0 ? Math.pow(rawC, pc) : 1;
+      const res =
+        denom !== 0
+          ? (k * Math.pow(a, pa) * Math.pow(b, pb)) / denom
+          : NaN;
+      if (!Number.isFinite(res)) {
+        return [
+          {
+            label: rLabel,
+            value: "ค่าอยู่นอกขอบเขตสูตร",
+            subtext: "ตรวจสอบค่าติดลบหรือเลขยกกำลัง",
+            highlight: true,
+          },
+          {
+            label: sLabel,
+            value: "-",
+          },
+          {
+            label: tLabel,
+            value: "-",
+          },
+        ];
+      }
       const doubled = res * 2;
       const half = res / 2;
       return [
@@ -482,6 +621,7 @@ export function evaluateFormula(
       const remaining = Math.max(0, target - current);
       const perPeriod = remaining / periods;
       const progressPct = target > 0 ? Math.min(100, (current / target) * 100) : 100;
+      const baseUnit = unit ? unit.split("/")[0].trim() : "";
       return [
         {
           label: rLabel,
@@ -490,7 +630,7 @@ export function evaluateFormula(
         },
         {
           label: sLabel,
-          value: `${formatNumber(remaining, 2)}`,
+          value: `${formatNumber(remaining, 2)} ${baseUnit}`.trim(),
         },
         {
           label: tLabel,
@@ -509,9 +649,10 @@ export function convertUnitValue(
 ): number {
   const from = config.units.find((u) => u.id === fromId) ?? config.units[0];
   const to = config.units.find((u) => u.id === toId) ?? config.units[1] ?? config.units[0];
-  if (!from || !to || !Number.isFinite(value)) return 0;
+  if (!from || !to || !Number.isFinite(value) || to.factor === 0) return 0;
   const baseValue = (value + (from.offset ?? 0)) * from.factor;
-  return baseValue / to.factor - (to.offset ?? 0);
+  const result = baseValue / to.factor - (to.offset ?? 0);
+  return Number.isFinite(result) ? result : 0;
 }
 
 export function renderTemplateBody(
@@ -531,9 +672,12 @@ export function evaluateScorecard(
   let weighted = 0;
   let maxWeighted = 0;
   for (const c of config.criteria) {
-    const s = Math.min(5, Math.max(1, scores[c.id] ?? 3));
-    weighted += s * c.weight;
-    maxWeighted += 5 * c.weight;
+    const raw = scores[c.id];
+    const safeScore = Number.isFinite(raw) ? raw : 3;
+    const s = Math.min(5, Math.max(1, safeScore));
+    const w = Math.max(0, c.weight);
+    weighted += s * w;
+    maxWeighted += 5 * w;
   }
   const pct = maxWeighted > 0 ? (weighted / maxWeighted) * 100 : 0;
   if (pct >= 75) {

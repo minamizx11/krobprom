@@ -229,7 +229,7 @@ export function Navbar() {
               openPalette();
             }}
             aria-label="ค้นหาเครื่องมือด่วน"
-            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/90 text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors cursor-pointer"
+            className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/90 text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors cursor-pointer"
           >
             <Search className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -251,7 +251,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "ปิดเมนู" : "เปิดเมนู"}
             aria-expanded={mobileOpen}
-            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/90 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/90 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" strokeWidth={1.75} />
@@ -375,7 +375,7 @@ export function Navbar() {
                                 key={tool.id}
                                 href={tool.href}
                                 onClick={closeMobile}
-                                className={`flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                                className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                                   active
                                     ? "bg-[#F0FDFA] text-[#0F766E]"
                                     : "text-slate-600 hover:bg-slate-50 hover:text-[#1E293B]"
@@ -410,7 +410,7 @@ export function Navbar() {
                   closeMobile();
                   openModal();
                 }}
-                className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2 text-xs font-semibold text-[#0F766E] cursor-pointer"
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2 text-xs font-semibold text-[#0F766E] cursor-pointer"
               >
                 <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                 ประมวลผลฝั่ง Client-side 100% (Zero Upload)
@@ -419,28 +419,28 @@ export function Navbar() {
                 <Link
                   href="/about"
                   onClick={closeMobile}
-                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
                 >
                   เกี่ยวกับเรา
                 </Link>
                 <Link
                   href="/privacy"
                   onClick={closeMobile}
-                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
                 >
                   นโยบายความเป็นส่วนตัว
                 </Link>
                 <Link
                   href="/terms"
                   onClick={closeMobile}
-                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
                 >
                   ข้อกำหนดการใช้งาน
                 </Link>
                 <Link
                   href="/contact"
                   onClick={closeMobile}
-                  className="rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
+                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#F8FAFC] py-2 hover:text-[#0F766E]"
                 >
                   ติดต่อเรา
                 </Link>

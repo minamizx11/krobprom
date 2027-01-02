@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowLeftRight,
   Check,
@@ -89,7 +89,7 @@ function FormulaView({
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Inputs Panel */}
-      <div className="lg:col-span-6 space-y-5">
+      <div className="min-w-0 lg:col-span-6 space-y-5">
         <div className="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
@@ -102,7 +102,7 @@ function FormulaView({
                 setValues(initialValues);
                 showToast("รีเซ็ตค่าเริ่มต้นแล้ว", "info");
               }}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
               รีเซ็ต
@@ -135,13 +135,18 @@ function FormulaView({
                     max={field.max}
                     value={Number.isFinite(values[field.id]) ? values[field.id] : ""}
                     onChange={(e) => {
-                      const parsed = Number(e.target.value);
+                      const rawStr = e.target.value;
+                      if (rawStr === "") {
+                        setValues((prev) => ({ ...prev, [field.id]: Number.NaN }));
+                        return;
+                      }
+                      const parsed = Number(rawStr);
                       setValues((prev) => ({
                         ...prev,
                         [field.id]: Number.isFinite(parsed) ? parsed : 0,
                       }));
                     }}
-                    className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 pr-20 text-base font-semibold text-[#1E293B] tabular-nums focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 pr-24 text-base font-semibold text-[#1E293B] tabular-nums focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
                   />
                   {field.unit && (
                     <span className="pointer-events-none absolute right-3.5 text-xs font-semibold text-slate-500">
@@ -165,7 +170,7 @@ function FormulaView({
       </div>
 
       {/* Results Panel */}
-      <div className="lg:col-span-6 space-y-4">
+      <div className="min-w-0 lg:col-span-6 space-y-4">
         {outputs.map((item, idx) =>
           item.highlight ? (
             <div
@@ -274,7 +279,12 @@ function ConverterView({
               step="any"
               value={Number.isFinite(rawValue) ? rawValue : ""}
               onChange={(e) => {
-                const parsed = Number(e.target.value);
+                const rawStr = e.target.value;
+                if (rawStr === "") {
+                  setRawValue(Number.NaN);
+                  return;
+                }
+                const parsed = Number(rawStr);
                 setRawValue(Number.isFinite(parsed) ? parsed : 0);
               }}
               className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-base font-bold text-[#1E293B] tabular-nums focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
@@ -421,7 +431,7 @@ function TemplateView({ config }: { config: TemplateConfig }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="lg:col-span-5 space-y-4">
+      <div className="min-w-0 lg:col-span-5 space-y-4">
         <div className="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[#1E293B] flex items-center gap-2">
@@ -434,7 +444,7 @@ function TemplateView({ config }: { config: TemplateConfig }) {
                 setValues(initialValues);
                 showToast("คืนค่าข้อความตัวอย่างแล้ว", "info");
               }}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
               ตัวอย่าง
@@ -470,7 +480,7 @@ function TemplateView({ config }: { config: TemplateConfig }) {
                     onChange={(e) =>
                       setValues((prev) => ({ ...prev, [field.id]: e.target.value }))
                     }
-                    className="w-full min-h-[42px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]"
                   />
                 )}
               </div>
@@ -479,8 +489,8 @@ function TemplateView({ config }: { config: TemplateConfig }) {
         </div>
       </div>
 
-      <div className="lg:col-span-7 space-y-4">
-        <div className="keep-light rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 shadow-sm">
+      <div className="min-w-0 lg:col-span-7 space-y-4">
+        <div className="keep-light rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-8 shadow-sm">
           <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4">
             <span className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
               ตัวอย่างเอกสารพร้อมใช้งาน
@@ -489,7 +499,7 @@ function TemplateView({ config }: { config: TemplateConfig }) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
                 คัดลอกทั้งหมด
@@ -500,7 +510,7 @@ function TemplateView({ config }: { config: TemplateConfig }) {
                   downloadTextFile(`${config.fileNamePrefix}.txt`, rendered);
                   showToast("ดาวน์โหลดไฟล์ .txt แล้ว", "success");
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
                 ดาวน์โหลด .txt
@@ -508,20 +518,40 @@ function TemplateView({ config }: { config: TemplateConfig }) {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
               >
                 <Printer className="h-3.5 w-3.5" strokeWidth={1.75} />
                 พิมพ์ / PDF
               </button>
             </div>
           </div>
-          <pre className="whitespace-pre-wrap font-sans text-sm sm:text-[15px] leading-[1.85] text-[#1E293B]">
+          <pre className="whitespace-pre-wrap break-words font-sans text-sm sm:text-[15px] leading-[1.85] text-[#1E293B]">
             {rendered}
           </pre>
         </div>
       </div>
     </div>
   );
+}
+
+const checklistListeners = new Set<() => void>();
+
+function subscribeChecklistStore(callback: () => void) {
+  checklistListeners.add(callback);
+  const onStorage = () => callback();
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+  return () => {
+    checklistListeners.delete(callback);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
+}
+
+function notifyChecklistStore() {
+  checklistListeners.forEach((cb) => cb());
 }
 
 function ChecklistView({
@@ -542,20 +572,31 @@ function ChecklistView({
     return keys;
   }, [config.groups]);
 
-  const [checkedMap, setCheckedMap] = useState<Record<string, boolean>>(() => {
-    if (typeof window === "undefined") return {};
+  const rawSaved = useSyncExternalStore(
+    subscribeChecklistStore,
+    () => {
+      try {
+        return window.localStorage.getItem(storageKey) ?? "{}";
+      } catch {
+        return "{}";
+      }
+    },
+    () => "{}"
+  );
+
+  const checkedMap = useMemo<Record<string, boolean>>(() => {
     try {
-      const saved = window.localStorage.getItem(storageKey);
-      return saved ? (JSON.parse(saved) as Record<string, boolean>) : {};
+      const parsed = JSON.parse(rawSaved) as Record<string, boolean>;
+      return parsed && typeof parsed === "object" ? parsed : {};
     } catch {
       return {};
     }
-  });
+  }, [rawSaved]);
 
   const persist = (next: Record<string, boolean>) => {
-    setCheckedMap(next);
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(next));
+      notifyChecklistStore();
     } catch {
       // ignore storage quota errors
     }
@@ -607,7 +648,7 @@ function ChecklistView({
                 persist(next);
                 showToast("ติ๊กครบทุกรายการแล้ว", "success");
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2} />
               ติ๊กทั้งหมด
@@ -618,7 +659,7 @@ function ChecklistView({
                 persist({});
                 showToast("ล้างการติ๊กทั้งหมดแล้ว", "info");
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
               ล้างทั้งหมด
@@ -626,7 +667,7 @@ function ChecklistView({
             <button
               type="button"
               onClick={handleCopyRemaining}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
               คัดลอกเช็กลิสต์
@@ -746,7 +787,7 @@ function ScorecardView({
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="lg:col-span-7 space-y-3.5">
+      <div className="min-w-0 lg:col-span-7 space-y-3.5">
         {config.criteria.map((c) => {
           const val = scores[c.id] ?? 3;
           return (
@@ -773,7 +814,7 @@ function ScorecardView({
                     onClick={() =>
                       setScores((prev) => ({ ...prev, [c.id]: n }))
                     }
-                    className={`min-h-[42px] rounded-xl border text-sm font-bold tabular-nums transition-all cursor-pointer ${
+                    className={`min-h-[44px] rounded-xl border text-sm font-bold tabular-nums transition-all cursor-pointer ${
                       val === n
                         ? "border-[#0F766E] bg-[#0F766E] text-white shadow-sm"
                         : "border-[#E2E8F0] bg-white text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E]"
@@ -788,7 +829,7 @@ function ScorecardView({
         })}
       </div>
 
-      <div className="lg:col-span-5 space-y-4">
+      <div className="min-w-0 lg:col-span-5 space-y-4">
         <div className="liquid-glass-card rounded-2xl p-6 space-y-4 sticky top-24">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -875,7 +916,7 @@ function TextUtilityView({
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <div className="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-3.5">
+      <div className="min-w-0 liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor="text-util-input"
@@ -887,14 +928,14 @@ function TextUtilityView({
             <button
               type="button"
               onClick={() => setInput(config.sampleInput)}
-              className="inline-flex min-h-[34px] items-center rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-2.5 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer"
             >
               ใส่ตัวอย่าง
             </button>
             <button
               type="button"
               onClick={() => setInput("")}
-              className="inline-flex min-h-[34px] items-center rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-xs font-semibold text-slate-600 hover:border-slate-400 transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-slate-600 hover:border-slate-400 transition-colors cursor-pointer"
             >
               ล้างข้อความ
             </button>
@@ -910,7 +951,7 @@ function TextUtilityView({
         />
       </div>
 
-      <div className="liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 flex flex-col">
+      <div className="min-w-0 liquid-glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 flex flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-bold text-[#0F766E]">
             {config.outputLabel}
@@ -919,7 +960,7 @@ function TextUtilityView({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
               คัดลอก
@@ -930,14 +971,14 @@ function TextUtilityView({
                 downloadTextFile(`${spec.slug}.txt`, output);
                 showToast("ดาวน์โหลดไฟล์ .txt แล้ว", "success");
               }}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
               .txt
             </button>
           </div>
         </div>
-        <pre className="flex-1 min-h-[260px] overflow-auto whitespace-pre-wrap rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 font-sans text-sm leading-relaxed text-[#1E293B]">
+        <pre className="flex-1 min-h-[260px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 font-sans text-sm leading-relaxed text-[#1E293B]">
           {output}
         </pre>
       </div>
@@ -959,22 +1000,22 @@ export function UniversalToolClient({ spec }: { spec: UniversalToolSpec }) {
       disclaimer={spec.disclaimer}
     >
       {spec.config.kind === "formula" && (
-        <FormulaView spec={spec} config={spec.config} />
+        <FormulaView key={spec.slug} spec={spec} config={spec.config} />
       )}
       {spec.config.kind === "converter" && (
-        <ConverterView spec={spec} config={spec.config} />
+        <ConverterView key={spec.slug} spec={spec} config={spec.config} />
       )}
       {spec.config.kind === "template" && (
-        <TemplateView config={spec.config} />
+        <TemplateView key={spec.slug} config={spec.config} />
       )}
       {spec.config.kind === "checklist" && (
-        <ChecklistView spec={spec} config={spec.config} />
+        <ChecklistView key={spec.slug} spec={spec} config={spec.config} />
       )}
       {spec.config.kind === "scorecard" && (
-        <ScorecardView spec={spec} config={spec.config} />
+        <ScorecardView key={spec.slug} spec={spec} config={spec.config} />
       )}
       {spec.config.kind === "text-utility" && (
-        <TextUtilityView spec={spec} config={spec.config} />
+        <TextUtilityView key={spec.slug} spec={spec} config={spec.config} />
       )}
     </ToolShell>
   );
