@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FolderOpen } from "lucide-react";
+import { ArrowLeft, ChevronDown, FolderOpen, List } from "lucide-react";
 import { TOOLS, TOOL_CATEGORIES, type ToolCategory } from "@/data/tools";
 import { buildBreadcrumbJsonLd } from "@/lib/toolSeo";
 import { ToolCatalogBrowser } from "@/components/ToolCatalogBrowser";
@@ -147,6 +147,55 @@ export default async function CategoryPage({
         lockedCategory={cat.id}
         categoryCounts={categoryCounts}
       />
+
+      {/* Complete Static HTML Tool Directory for SEO Internal Linking */}
+      <section
+        aria-labelledby="category-directory-heading"
+        className="liquid-glass-card rounded-3xl border border-[#E2E8F0] dark:border-slate-800 p-5 sm:p-6"
+      >
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl py-1 text-left [&::-webkit-details-marker]:hidden">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] dark:border-[#115E59] dark:bg-[#042F2E] dark:text-[#14B8A6]">
+                <List className="h-4 w-4" strokeWidth={1.75} />
+              </span>
+              <div>
+                <h2
+                  id="category-directory-heading"
+                  className="text-base sm:text-lg font-bold text-[#1E293B] dark:text-slate-100"
+                >
+                  สารบัญเครื่องมือทั้งหมดในหมวด{cat.label} ({categoryTools.length} รายการ)
+                </h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                  คลิกเพื่อเปิดดูรายชื่อและลิงก์ตรงไปยังเครื่องมือทุกตัวในหมวดนี้ทั้งหมด
+                </p>
+              </div>
+            </div>
+            <ChevronDown
+              className="h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180 dark:text-slate-400"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </summary>
+
+          <ul className="mt-5 grid gap-2 border-t border-[#E2E8F0] pt-5 dark:border-slate-800 sm:grid-cols-2 lg:grid-cols-3">
+            {categoryTools.map((tool, index) => (
+              <li key={tool.id}>
+                <Link
+                  href={tool.href}
+                  prefetch={false}
+                  className="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white/90 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-[#99F6E4] hover:bg-[#F0FDFA]/80 hover:text-[#0F766E] dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-[#115E59] dark:hover:bg-[#042F2E]/60 dark:hover:text-[#14B8A6]"
+                >
+                  <span className="truncate">{tool.name}</span>
+                  <span className="shrink-0 text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                    #{index + 1}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
     </div>
   );
 }

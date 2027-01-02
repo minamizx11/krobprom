@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TOOLS } from "@/data/tools";
 import {
+  CUSTOM_TOOL_FAQS,
   HOME_FAQS,
   buildHomeJsonLd,
   buildToolJsonLd,
@@ -49,6 +50,35 @@ describe("toolSeo helpers", () => {
     const watermark = TOOLS.find((t) => t.slug === "watermark")!;
     const faqs = getToolFaqs(watermark);
     expect(faqs[0].question).toContain("PDPA");
+  });
+
+  it("ensures every CUSTOM_TOOL_FAQS slug exists in TOOLS and has no duplicate questions", () => {
+    const validSlugs = new Set(TOOLS.map((t) => t.slug));
+    const customEntries = Object.entries(CUSTOM_TOOL_FAQS);
+    expect(customEntries.length).toBeGreaterThanOrEqual(28);
+
+    const allCustomQuestions = new Set<string>();
+
+    for (const [slug, items] of customEntries) {
+      expect(validSlugs.has(slug), `Unknown slug in CUSTOM_TOOL_FAQS: ${slug}`).toBe(true);
+      expect(items && items.length > 0, `Empty FAQ list for slug: ${slug}`).toBe(true);
+
+      for (const faq of items ?? []) {
+        const normalizedQ = faq.question.trim().toLowerCase();
+        expect(normalizedQ.length).toBeGreaterThan(10);
+        expect(faq.answer.trim().length).toBeGreaterThan(30);
+        expect(
+          allCustomQuestions.has(normalizedQ),
+          `Duplicate custom FAQ question detected: ${faq.question}`
+        ).toBe(false);
+        allCustomQuestions.add(normalizedQ);
+      }
+
+      const tool = TOOLS.find((t) => t.slug === slug)!;
+      const mergedFaqs = getToolFaqs(tool);
+      const mergedQuestions = mergedFaqs.map((f) => f.question.trim().toLowerCase());
+      expect(new Set(mergedQuestions).size).toBe(mergedQuestions.length);
+    }
   });
 
   it("builds valid Schema.org JSON-LD graph with WebApplication, BreadcrumbList, and FAQPage", () => {
