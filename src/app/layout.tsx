@@ -27,7 +27,7 @@ const inter = Inter({
 });
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.pages.dev";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.online";
 
 export const viewport: Viewport = {
   themeColor: [

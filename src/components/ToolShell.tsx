@@ -28,7 +28,7 @@ import {
 } from "@/lib/toolSeo";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.pages.dev";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.online";
 
 interface ToolShellProps {
   categoryLabel: string;

@@ -4,7 +4,7 @@ import { TOOLS } from "@/data/tools";
 export const dynamic = "force-static";
 
 const BASE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.pages.dev"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.online"
 ).replace(/\/+$/, "");
 
 export default function sitemap(): MetadataRoute.Sitemap {

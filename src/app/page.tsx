@@ -4,7 +4,7 @@ import { buildHomeJsonLd } from "@/lib/toolSeo";
 import { HomeClient } from "./HomeClient";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.pages.dev";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.online";
 
 const HERO_SHORTCUT_SLUGS = [
   "watermark",
