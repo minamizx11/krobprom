@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck, Info } from "lucide-react";
-import { TOOLS } from "@/data/tools";
+import { TOOL_COUNT } from "@/data/toolMeta";
 import { usePrivacyModal } from "@/components/PrivacyModal";
 
 const POPULAR_TOOLS = [
@@ -42,7 +42,7 @@ export function Footer() {
               </span>
             </div>
             <p className="text-sm leading-relaxed text-slate-600">
-              รวม {TOOLS.length} เครื่องมือจัดการเอกสาร ราชการ การเงิน การเรียน และชีวิตประจำวันของคนไทย
+              รวม {TOOL_COUNT} เครื่องมือจัดการเอกสาร ราชการ การเงิน การเรียน และชีวิตประจำวันของคนไทย
               ประมวลผลฝั่ง Client-side 100% ฟรีและปลอดภัย
             </p>
             <button
@@ -57,7 +57,7 @@ export function Footer() {
 
           {/* Popular Tools (Compact & SEO-friendly) */}
           <div className="md:col-span-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
               เครื่องมือยอดนิยม
             </h3>
             <ul className="mt-3 space-y-2">
@@ -65,6 +65,7 @@ export function Footer() {
                 <li key={tool.href}>
                   <Link
                     href={tool.href}
+                    prefetch={false}
                     className="text-sm text-slate-600 hover:text-[#0F766E] transition-colors"
                   >
                     {tool.name}
@@ -74,9 +75,10 @@ export function Footer() {
               <li className="pt-1">
                 <Link
                   href="/"
+                  prefetch={false}
                   className="text-xs font-bold text-[#0F766E] hover:text-[#115E59] underline underline-offset-4"
                 >
-                  ดูเครื่องมือทั้งหมด ({TOOLS.length} รายการ) →
+                  ดูเครื่องมือทั้งหมด ({TOOL_COUNT} รายการ) →
                 </Link>
               </li>
             </ul>
@@ -84,7 +86,7 @@ export function Footer() {
 
           {/* Trust & Legal Pages */}
           <div className="md:col-span-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
               ข้อมูลเว็บไซต์ & นโยบาย
             </h3>
             <ul className="mt-3 space-y-2">
@@ -92,6 +94,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className="text-sm text-slate-600 hover:text-[#0F766E] transition-colors"
                   >
                     {item.name}

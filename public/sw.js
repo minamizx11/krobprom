@@ -1,5 +1,5 @@
-const CACHE_NAME = "krobprom-v1";
-const PRECACHE_URLS = ["/", "/pdf.worker.min.mjs"];
+const CACHE_NAME = "krobprom-v2";
+const PRECACHE_URLS = ["/"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

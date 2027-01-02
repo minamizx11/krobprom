@@ -11,6 +11,7 @@ type TemplateStyle = "accent-bar" | "minimal" | "boxed";
 function sanitizeUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
 }

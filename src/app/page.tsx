@@ -1,10 +1,26 @@
 import type { Metadata } from "next";
-import { TOOLS } from "@/data/tools";
+import { TOOLS, TOOL_CATEGORIES, type ToolCategory, type ToolItem } from "@/data/tools";
 import { buildHomeJsonLd } from "@/lib/toolSeo";
 import { HomeClient } from "./HomeClient";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://krobprom.pages.dev";
+
+const HERO_SHORTCUT_SLUGS = [
+  "watermark",
+  "id-photo",
+  "thai-tax",
+  "pdf-merge-split",
+];
+
+const FEATURED_SLUGS = [
+  "watermark",
+  "thai-tax",
+  "home-loan-affordability",
+  "electric-tou",
+  "group-trip-splitter",
+  "fire-retirement-calc",
+];
 
 export const metadata: Metadata = {
   title:
@@ -33,13 +49,34 @@ export default function HomePage() {
     "\\u003c"
   );
 
+  const bySlug = new Map(TOOLS.map((t) => [t.slug, t]));
+  const heroShortcuts = HERO_SHORTCUT_SLUGS.map((s) => bySlug.get(s)).filter(
+    (t): t is ToolItem => Boolean(t)
+  );
+  const featuredTools = FEATURED_SLUGS.map((s) => bySlug.get(s)).filter(
+    (t): t is ToolItem => Boolean(t)
+  );
+  const initialTools = TOOLS.slice(0, 24);
+  const categoryCounts = Object.fromEntries(
+    TOOL_CATEGORIES.map((cat) => [
+      cat.id,
+      TOOLS.filter((t) => t.category === cat.id).length,
+    ])
+  ) as Record<ToolCategory, number>;
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
-      <HomeClient />
+      <HomeClient
+        initialTools={initialTools}
+        heroShortcuts={heroShortcuts}
+        featuredTools={featuredTools}
+        categoryCounts={categoryCounts}
+        totalCount={TOOLS.length}
+      />
     </>
   );
 }

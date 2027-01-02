@@ -4,6 +4,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -11,8 +12,15 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X, CornerDownLeft } from "lucide-react";
-import { TOOLS, getCategoryLabel } from "@/data/tools";
+import {
+  TOOL_COUNT,
+  getCategoryLabel,
+  loadIndexedTools,
+  type IndexedToolItem,
+} from "@/data/toolMeta";
 import { ToolIcon } from "@/components/ToolIcon";
+
+const MAX_VISIBLE_RESULTS = 40;
 
 interface CommandPaletteContextValue {
   isOpen: boolean;
@@ -72,21 +80,43 @@ export function CommandPalette() {
 
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [indexedTools, setIndexedTools] = useState<IndexedToolItem[] | null>(
+    null
+  );
+  const deferredQuery = useDeferredValue(query);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return TOOLS;
-    return TOOLS.filter((tool) => {
-      const categoryLabel = getCategoryLabel(tool.category).toLowerCase();
-      return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.shortName.toLowerCase().includes(q) ||
-        tool.tagline.toLowerCase().includes(q) ||
-        categoryLabel.includes(q) ||
-        tool.keywords.some((kw) => kw.toLowerCase().includes(q))
-      );
+  useEffect(() => {
+    if (!isOpen || indexedTools) return;
+    let active = true;
+    loadIndexedTools().then((items) => {
+      if (active) setIndexedTools(items);
     });
-  }, [query]);
+    return () => {
+      active = false;
+    };
+  }, [isOpen, indexedTools]);
+
+  const { results, totalMatches } = useMemo(() => {
+    if (!indexedTools) return { results: [], totalMatches: 0 };
+    const q = deferredQuery.trim().toLowerCase();
+    if (!q) {
+      return {
+        results: indexedTools.slice(0, MAX_VISIBLE_RESULTS).map((e) => e.tool),
+        totalMatches: indexedTools.length,
+      };
+    }
+    const matched = [];
+    let total = 0;
+    for (const entry of indexedTools) {
+      if (entry.searchText.includes(q)) {
+        total += 1;
+        if (matched.length < MAX_VISIBLE_RESULTS) {
+          matched.push(entry.tool);
+        }
+      }
+    }
+    return { results: matched, totalMatches: total };
+  }, [deferredQuery, indexedTools]);
 
   const safeActiveIndex =
     results.length > 0 ? Math.min(activeIndex, results.length - 1) : 0;
@@ -164,13 +194,16 @@ export function CommandPalette() {
           <Search className="h-5 w-5 shrink-0 text-[#0F766E]" />
           <input
             ref={inputRef}
-            type="text"
+            id="command-palette-search"
+            name="commandSearch"
+            type="search"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder={`ค้นหาจาก ${TOOLS.length} เครื่องมือ เช่น เซ็น PDF, ย่อรูป, ลบ GPS, พร้อมเพย์...`}
+            placeholder={`ค้นหาจาก ${TOOL_COUNT} เครื่องมือ เช่น เซ็น PDF, ย่อรูป, ลบ GPS, พร้อมเพย์...`}
+            aria-label="ค้นหาเครื่องมือด่วน"
             className="w-full bg-transparent text-sm sm:text-base text-[#1E293B] placeholder:text-slate-400 focus:outline-none border-0!"
           />
           <button
@@ -185,7 +218,11 @@ export function CommandPalette() {
 
         {/* Results List */}
         <div className="max-h-[60vh] overflow-y-auto p-2">
-          {results.length === 0 ? (
+          {!indexedTools ? (
+            <div className="px-4 py-10 text-center text-sm text-slate-500">
+              กำลังโหลดดัชนีเครื่องมือ {TOOL_COUNT} รายการ...
+            </div>
+          ) : results.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-slate-500">
               ไม่พบเครื่องมือที่ตรงกับ &ldquo;{query}&rdquo;
             </div>
@@ -245,7 +282,11 @@ export function CommandPalette() {
             <span>Enter เปิดเครื่องมือ</span>
             <span>Esc ปิด</span>
           </div>
-          <span>แสดง {results.length} รายการ</span>
+          <span className="tabular-nums">
+            {totalMatches > results.length
+              ? `แสดง ${results.length} จาก ${totalMatches} รายการ`
+              : `แสดง ${results.length} รายการ`}
+          </span>
         </div>
       </div>
     </div>

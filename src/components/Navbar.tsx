@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,7 +12,14 @@ import {
   Search,
   Home,
 } from "lucide-react";
-import { TOOLS, TOOL_CATEGORIES, type ToolCategory } from "@/data/tools";
+import {
+  TOOL_CATEGORIES,
+  TOOL_COUNT,
+  loadIndexedTools,
+  type IndexedToolItem,
+  type ToolCategory,
+} from "@/data/toolMeta";
+import type { ToolItem } from "@/data/tools";
 import { usePrivacyModal } from "@/components/PrivacyModal";
 import { useCommandPalette } from "@/components/CommandPalette";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -26,21 +33,50 @@ export function Navbar() {
   const [mobileSearch, setMobileSearch] = useState("");
   const [expandedCat, setExpandedCat] = useState<ToolCategory | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [indexedTools, setIndexedTools] = useState<IndexedToolItem[] | null>(
+    null
+  );
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const deferredMobileSearch = useDeferredValue(mobileSearch);
 
-  const isAnyToolActive = TOOLS.some((t) => pathname === t.href);
+  const isAnyToolActive = pathname.startsWith("/tools/");
+
+  useEffect(() => {
+    if (!dropdownOpen && !mobileOpen) return;
+    if (indexedTools) return;
+    let active = true;
+    loadIndexedTools().then((items) => {
+      if (active) setIndexedTools(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [dropdownOpen, mobileOpen, indexedTools]);
+
+  const toolsByCategory = useMemo(() => {
+    const map = new Map<ToolCategory, ToolItem[]>();
+    if (!indexedTools) return map;
+    for (const cat of TOOL_CATEGORIES) {
+      map.set(cat.id, []);
+    }
+    for (const entry of indexedTools) {
+      map.get(entry.tool.category)?.push(entry.tool);
+    }
+    return map;
+  }, [indexedTools]);
 
   const mobileSearchResults = useMemo(() => {
-    const q = mobileSearch.trim().toLowerCase();
-    if (!q) return [];
-    return TOOLS.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        t.shortName.toLowerCase().includes(q) ||
-        t.tagline.toLowerCase().includes(q) ||
-        t.keywords.some((kw) => kw.toLowerCase().includes(q))
-    ).slice(0, 20);
-  }, [mobileSearch]);
+    const q = deferredMobileSearch.trim().toLowerCase();
+    if (!q || !indexedTools) return [];
+    const matches: ToolItem[] = [];
+    for (const entry of indexedTools) {
+      if (entry.searchText.includes(q)) {
+        matches.push(entry.tool);
+        if (matches.length >= 20) break;
+      }
+    }
+    return matches;
+  }, [deferredMobileSearch, indexedTools]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -125,7 +161,7 @@ export function Navbar() {
                   : "text-slate-600 hover:bg-slate-100 hover:text-[#1E293B]"
               }`}
             >
-              <span>เครื่องมือทั้งหมด ({TOOLS.length})</span>
+              <span>เครื่องมือทั้งหมด ({TOOL_COUNT})</span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform ${
                   dropdownOpen ? "rotate-180" : ""
@@ -140,62 +176,67 @@ export function Navbar() {
                 className="absolute left-0 mt-2 w-[38rem] max-h-[75vh] overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xl"
               >
                 <div className="grid gap-4">
-                  {TOOL_CATEGORIES.map((category) => {
-                    const categoryTools = TOOLS.filter(
-                      (t) => t.category === category.id
-                    );
-                    if (categoryTools.length === 0) return null;
-                    return (
-                      <div key={category.id}>
-                        <p className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 tabular-nums">
-                          {category.label} ({categoryTools.length})
-                        </p>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {categoryTools.slice(0, 12).map((tool) => {
-                            const active = pathname === tool.href;
-                            return (
-                              <Link
-                                key={tool.id}
-                                href={tool.href}
-                                role="menuitem"
-                                onClick={() => setDropdownOpen(false)}
-                                className={`flex items-start gap-2.5 rounded-xl px-3 py-2 transition-colors ${
-                                  active
-                                    ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
-                                    : "border border-transparent hover:bg-[#F8FAFC] text-[#1E293B]"
-                                }`}
-                              >
-                                <ToolIcon
-                                  name={tool.iconName}
-                                  className="h-4 w-4 shrink-0 mt-0.5 text-[#0F766E]"
-                                />
-                                <div className="min-w-0">
-                                  <span className="block truncate text-xs font-bold">
-                                    {tool.shortName}
-                                  </span>
-                                  <span className="block text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                                    {tool.tagline}
-                                  </span>
-                                </div>
-                              </Link>
-                            );
-                          })}
+                  {!indexedTools ? (
+                    <p className="py-6 text-center text-xs text-slate-500">
+                      กำลังโหลดรายการเครื่องมือ...
+                    </p>
+                  ) : (
+                    TOOL_CATEGORIES.map((category) => {
+                      const categoryTools = toolsByCategory.get(category.id) ?? [];
+                      if (categoryTools.length === 0) return null;
+                      return (
+                        <div key={category.id}>
+                          <p className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 tabular-nums">
+                            {category.label} ({categoryTools.length})
+                          </p>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {categoryTools.slice(0, 12).map((tool) => {
+                              const active = pathname === tool.href;
+                              return (
+                                <Link
+                                  key={tool.id}
+                                  href={tool.href}
+                                  prefetch={false}
+                                  role="menuitem"
+                                  onClick={() => setDropdownOpen(false)}
+                                  className={`flex items-start gap-2.5 rounded-xl px-3 py-2 transition-colors ${
+                                    active
+                                      ? "bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]"
+                                      : "border border-transparent hover:bg-[#F8FAFC] text-[#1E293B]"
+                                  }`}
+                                >
+                                  <ToolIcon
+                                    name={tool.iconName}
+                                    className="h-4 w-4 shrink-0 mt-0.5 text-[#0F766E]"
+                                  />
+                                  <div className="min-w-0">
+                                    <span className="block truncate text-xs font-bold">
+                                      {tool.shortName}
+                                    </span>
+                                    <span className="block text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                                      {tool.tagline}
+                                    </span>
+                                  </div>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                          {categoryTools.length > 12 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDropdownOpen(false);
+                                openPalette();
+                              }}
+                              className="mt-1.5 w-full rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-center text-[11px] font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer tabular-nums"
+                            >
+                              + อีก {categoryTools.length - 12} เครื่องมือในหมวดนี้ — กดค้นหาทั้งหมด (Ctrl K)
+                            </button>
+                          )}
                         </div>
-                        {categoryTools.length > 12 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDropdownOpen(false);
-                              openPalette();
-                            }}
-                            className="mt-1.5 w-full rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1.5 text-center text-[11px] font-semibold text-[#0F766E] hover:bg-[#0F766E] hover:text-white transition-colors cursor-pointer tabular-nums"
-                          >
-                            + อีก {categoryTools.length - 12} เครื่องมือในหมวดนี้ — กดค้นหาทั้งหมด (Ctrl K)
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               </div>
             )}
@@ -208,12 +249,12 @@ export function Navbar() {
               setDropdownOpen(false);
               openPalette();
             }}
-            className="ml-1 inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-slate-500 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors cursor-pointer"
-            aria-label="ค้นหาเครื่องมือด่วน (Ctrl+K)"
+            className="ml-1 inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors cursor-pointer"
+            title="ค้นหาเครื่องมือด่วน (Ctrl+K)"
           >
             <Search className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>ค้นหาเครื่องมือ...</span>
-            <kbd className="rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
+            <kbd className="rounded-md border border-[#CBD5E1] bg-white px-1.5 py-0.5 text-[10px] font-mono text-slate-600">
               Ctrl K
             </kbd>
           </button>
@@ -273,10 +314,13 @@ export function Navbar() {
                 strokeWidth={1.75}
               />
               <input
-                type="text"
+                id="mobile-nav-search"
+                name="mobileSearch"
+                type="search"
                 value={mobileSearch}
                 onChange={(e) => setMobileSearch(e.target.value)}
-                placeholder={`ค้นหาจาก ${TOOLS.length} เครื่องมือ...`}
+                placeholder={`ค้นหาจาก ${TOOL_COUNT} เครื่องมือ...`}
+                aria-label="ค้นหาเครื่องมือในเมนู"
                 className="w-full min-h-[44px] rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] pl-10 pr-9 text-sm text-[#1E293B] focus:border-[#0F766E] focus:outline-none"
               />
               {mobileSearch && (
@@ -302,7 +346,7 @@ export function Navbar() {
               }`}
             >
               <Home className="h-4 w-4 text-[#0F766E]" strokeWidth={1.75} />
-              <span>หน้าหลัก — รวมทั้งหมด ({TOOLS.length})</span>
+              <span>หน้าหลัก — รวมทั้งหมด ({TOOL_COUNT})</span>
             </Link>
 
             {/* Search Results OR Collapsible Categories */}
@@ -320,6 +364,7 @@ export function Navbar() {
                     <Link
                       key={tool.id}
                       href={tool.href}
+                      prefetch={false}
                       onClick={closeMobile}
                       className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#1E293B] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                     >
@@ -335,7 +380,7 @@ export function Navbar() {
             ) : (
               <div className="space-y-1.5">
                 {TOOL_CATEGORIES.map((category) => {
-                  const catTools = TOOLS.filter((t) => t.category === category.id);
+                  const catTools = toolsByCategory.get(category.id) ?? [];
                   const isOpen = expandedCat === category.id;
                   return (
                     <div
@@ -359,7 +404,7 @@ export function Navbar() {
                           </span>
                         </span>
                         <ChevronDown
-                          className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+                          className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
                             isOpen ? "rotate-180 text-[#0F766E]" : ""
                           }`}
                           strokeWidth={1.75}
@@ -374,6 +419,7 @@ export function Navbar() {
                               <Link
                                 key={tool.id}
                                 href={tool.href}
+                                prefetch={false}
                                 onClick={closeMobile}
                                 className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                                   active

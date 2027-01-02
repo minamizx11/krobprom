@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:fast": "tsc --noEmit && eslint",
+    "check:task": "tsc --noEmit && eslint && vitest run"
   },
   "dependencies": {
     "lucide-react": "^1.98.0",

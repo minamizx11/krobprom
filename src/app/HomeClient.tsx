@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useMemo, useState, useSyncExternalStore } from "react";
+import React, {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import {
   Search,
@@ -17,14 +24,15 @@ import {
   Zap,
   CheckCircle2,
 } from "lucide-react";
-import { HOME_FAQS } from "@/lib/toolSeo";
+import { HOME_FAQS } from "@/lib/homeFaqs";
 import {
-  TOOLS,
   TOOL_CATEGORIES,
   getCategoryLabel,
+  loadIndexedTools,
+  type IndexedToolItem,
   type ToolCategory,
-  type ToolItem,
-} from "@/data/tools";
+} from "@/data/toolMeta";
+import type { ToolItem } from "@/data/tools";
 import { usePrivacyModal } from "@/components/PrivacyModal";
 import { ToolIcon } from "@/components/ToolIcon";
 import { useToolPreferences } from "@/lib/toolPreferences";
@@ -41,21 +49,13 @@ const QUICK_SEARCH_CHIPS = [
   "หารค่าทริป",
 ];
 
-const HERO_SHORTCUT_SLUGS = [
-  "watermark",
-  "id-photo",
-  "thai-tax",
-  "pdf-merge-split",
-];
-
-const FEATURED_SLUGS = [
-  "watermark",
-  "thai-tax",
-  "home-loan-affordability",
-  "electric-tou",
-  "group-trip-splitter",
-  "fire-retirement-calc",
-];
+export interface HomeClientProps {
+  initialTools: ToolItem[];
+  heroShortcuts: ToolItem[];
+  featuredTools: ToolItem[];
+  categoryCounts: Record<ToolCategory, number>;
+  totalCount: number;
+}
 
 function subscribePopState(callback: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -72,7 +72,13 @@ function getUrlSearchQuery(): string {
   }
 }
 
-export function HomeClient() {
+export function HomeClient({
+  initialTools,
+  heroShortcuts,
+  featuredTools,
+  categoryCounts,
+  totalCount,
+}: HomeClientProps) {
   const { openModal } = usePrivacyModal();
   const { showToast } = useToast();
   const { favorites, recent, toggleFavorite, trackRecent, clearRecent } =
@@ -85,10 +91,42 @@ export function HomeClient() {
   );
   const [userQuery, setUserQuery] = useState<string | null>(null);
   const query = userQuery ?? urlQuery;
+  const deferredQuery = useDeferredValue(query);
   const [visibleCount, setVisibleCount] = useState<number>(24);
+  const [indexedTools, setIndexedTools] = useState<IndexedToolItem[] | null>(
+    null
+  );
+
+  const ensureCatalogLoaded = useCallback(() => {
+    if (indexedTools) return;
+    loadIndexedTools().then((items) => setIndexedTools(items));
+  }, [indexedTools]);
+
+  // Preload full 1,000-tool catalog when browser is idle (or immediately if user has query/prefs)
+  useEffect(() => {
+    if (indexedTools) return;
+    if (urlQuery || favorites.length > 0 || recent.length > 0) {
+      ensureCatalogLoaded();
+      return;
+    }
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(() => ensureCatalogLoaded(), {
+        timeout: 2000,
+      });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => ensureCatalogLoaded(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [indexedTools, urlQuery, favorites.length, recent.length, ensureCatalogLoaded]);
+
   const setQuery = (next: string) => {
     setUserQuery(next);
     setVisibleCount(24);
+    if (next) ensureCatalogLoaded();
   };
 
   const [selectedCategory, setSelectedCategoryRaw] = useState<"all" | ToolCategory>(
@@ -97,55 +135,79 @@ export function HomeClient() {
   const setSelectedCategory = (next: "all" | ToolCategory) => {
     setSelectedCategoryRaw(next);
     setVisibleCount(24);
+    if (next !== "all") ensureCatalogLoaded();
   };
 
-  const heroShortcuts = useMemo(
-    () =>
-      HERO_SHORTCUT_SLUGS.map((slug) => TOOLS.find((t) => t.slug === slug)).filter(
-        (t): t is ToolItem => Boolean(t)
-      ),
-    []
-  );
-
-  const featuredTools = useMemo(
-    () =>
-      FEATURED_SLUGS.map((slug) => TOOLS.find((t) => t.slug === slug)).filter(
-        (t): t is ToolItem => Boolean(t)
-      ),
-    []
-  );
+  const toolBySlug = useMemo(() => {
+    const map = new Map<string, ToolItem>();
+    if (indexedTools) {
+      for (const entry of indexedTools) {
+        map.set(entry.tool.slug, entry.tool);
+      }
+    } else {
+      for (const t of [...initialTools, ...heroShortcuts, ...featuredTools]) {
+        map.set(t.slug, t);
+      }
+    }
+    return map;
+  }, [indexedTools, initialTools, heroShortcuts, featuredTools]);
 
   const favoriteTools = useMemo(
     () =>
       favorites
-        .map((slug) => TOOLS.find((t) => t.slug === slug))
+        .map((slug) => toolBySlug.get(slug))
         .filter((t): t is ToolItem => Boolean(t)),
-    [favorites]
+    [favorites, toolBySlug]
   );
 
   const recentTools = useMemo(
     () =>
       recent
-        .map((slug) => TOOLS.find((t) => t.slug === slug))
+        .map((slug) => toolBySlug.get(slug))
         .filter((t): t is ToolItem => Boolean(t)),
-    [recent]
+    [recent, toolBySlug]
   );
 
   const filteredTools = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return TOOLS.filter((tool) => {
-      const matchCategory =
-        selectedCategory === "all" || tool.category === selectedCategory;
-      if (!matchCategory) return false;
-      if (!q) return true;
-      return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.tagline.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.keywords.some((kw) => kw.toLowerCase().includes(q))
-      );
-    });
-  }, [query, selectedCategory]);
+    const q = deferredQuery.trim().toLowerCase();
+    if (!indexedTools) {
+      if (!q && selectedCategory === "all") return initialTools;
+      return initialTools.filter((tool) => {
+        const matchCategory =
+          selectedCategory === "all" || tool.category === selectedCategory;
+        if (!matchCategory) return false;
+        if (!q) return true;
+        return (
+          tool.name.toLowerCase().includes(q) ||
+          tool.tagline.toLowerCase().includes(q) ||
+          tool.description.toLowerCase().includes(q) ||
+          tool.keywords.some((kw) => kw.toLowerCase().includes(q))
+        );
+      });
+    }
+
+    if (!q && selectedCategory === "all") {
+      return indexedTools.map((entry) => entry.tool);
+    }
+
+    const out: ToolItem[] = [];
+    for (const entry of indexedTools) {
+      if (selectedCategory !== "all" && entry.tool.category !== selectedCategory) {
+        continue;
+      }
+      if (!q || entry.searchText.includes(q)) {
+        out.push(entry.tool);
+      }
+    }
+    return out;
+  }, [deferredQuery, selectedCategory, indexedTools, initialTools]);
+
+  const displayedTotal =
+    !indexedTools && !deferredQuery.trim()
+      ? selectedCategory === "all"
+        ? totalCount
+        : categoryCounts[selectedCategory] ?? filteredTools.length
+      : filteredTools.length;
 
   const handleTogglePin = (e: React.MouseEvent, tool: ToolItem) => {
     e.preventDefault();
@@ -176,17 +238,19 @@ export function HomeClient() {
                 <span className="truncate">ประมวลผลฝั่ง Client-side 100% • ไม่อัปโหลดไฟล์</span>
               </button>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1E293B] leading-[1.28]">
-                เรื่องเอกสาร ราชการ และชีวิตประจำวัน{" "}
+              <h1 className="text-[1.75rem] sm:text-5xl font-extrabold tracking-tight text-[#1E293B] leading-[1.3] text-balance">
+                เรื่องเอกสาร ราชการ และ
+                <span className="whitespace-nowrap">ชีวิตประจำวัน</span>{" "}
                 <span className="bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#D97706] bg-clip-text text-transparent">
-                  จัดการให้ครบพร้อมในที่เดียว
+                  จัดการให้ครบพร้อม
+                  <span className="whitespace-nowrap">ในที่เดียว</span>
                 </span>
               </h1>
 
               <p className="text-sm sm:text-base leading-relaxed text-slate-600 max-w-2xl">
                 รวม{" "}
                 <strong className="font-bold text-[#1E293B] tabular-nums">
-                  {TOOLS.length} เครื่องมือฟรี
+                  {totalCount} เครื่องมือฟรี
                 </strong>{" "}
                 ที่ใช้งานได้ทันทีในเบราว์เซอร์ ตั้งแต่ขีดคร่อมสำเนาบัตร จัดรูปติดบัตร
                 จัดการ PDF ภาษีเงินได้ ผ่อนบ้าน/รถ ค่าไฟ TOU ไปจนถึงเครื่องมือเรียนและวัยทำงาน
@@ -194,53 +258,63 @@ export function HomeClient() {
 
               {/* Liquid Glass Search Bar */}
               <div className="space-y-3 pt-1">
-                <div className="liquid-glass relative rounded-2xl p-1.5">
+                <div className="liquid-glass relative rounded-2xl p-1.5 transition-shadow focus-within:ring-2 focus-within:ring-[#0F766E]/30 focus-within:border-[#0F766E]/50">
                   <Search
                     className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#0F766E]"
                     strokeWidth={1.75}
                   />
                   <input
-                    type="text"
+                    id="home-tool-search"
+                    name="q"
+                    type="search"
                     value={query}
+                    onFocus={ensureCatalogLoaded}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder={`ค้นหาจาก ${TOOLS.length} เครื่องมือ เช่น ขีดคร่อมบัตร, ภาษี, PDF, TCAS, เงินเดือน...`}
+                    placeholder="ค้นหาเครื่องมือ เช่น ขีดคร่อมบัตร, ภาษี, PDF, GPA..."
                     aria-label="ค้นหาเครื่องมือ"
-                    className="w-full rounded-xl bg-transparent py-3 pl-12 pr-12 text-sm sm:text-base text-[#1E293B] placeholder:text-slate-400 focus:outline-none"
+                    className="w-full rounded-xl bg-transparent py-3 pl-12 pr-12 sm:pr-20 text-sm sm:text-base text-[#1E293B] placeholder:text-slate-500 focus:outline-none"
                   />
                   {query ? (
                     <button
                       type="button"
                       onClick={() => setQuery("")}
                       aria-label="ล้างคำค้นหา"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
                     >
                       <X className="h-4 w-4" strokeWidth={1.75} />
                     </button>
                   ) : (
-                    <span className="pointer-events-none hidden sm:inline-flex items-center rounded-lg border border-[#E2E8F0] bg-white/80 px-2 py-1 text-[11px] font-semibold text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2">
+                    <span className="pointer-events-none hidden sm:inline-flex items-center rounded-lg border border-[#CBD5E1] bg-white/90 px-2 py-1 text-[11px] font-semibold text-slate-600 absolute right-3.5 top-1/2 -translate-y-1/2">
                       Ctrl K
                     </span>
                   )}
                 </div>
 
                 {/* Quick Search Suggestion Chips */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-slate-500 mr-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-slate-600 mr-0.5">
                     ค้นหายอดฮิต:
                   </span>
-                  {QUICK_SEARCH_CHIPS.map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => {
-                        setQuery(chip);
-                        setSelectedCategory("all");
-                      }}
-                      className="rounded-full border border-[#E2E8F0] bg-white/80 px-3 py-1 text-xs font-medium text-slate-600 hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors cursor-pointer"
-                    >
-                      {chip}
-                    </button>
-                  ))}
+                  {QUICK_SEARCH_CHIPS.map((chip) => {
+                    const isActiveChip = query.trim() === chip;
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => {
+                          setQuery(isActiveChip ? "" : chip);
+                          setSelectedCategory("all");
+                        }}
+                        className={`min-h-[36px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 cursor-pointer ${
+                          isActiveChip
+                            ? "border-[#0F766E] bg-[#0F766E] text-white shadow-xs"
+                            : "border-[#E2E8F0] bg-white/90 text-slate-700 hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+                        }`}
+                      >
+                        {chip}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -251,9 +325,9 @@ export function HomeClient() {
               <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 <div className="liquid-glass min-w-0 rounded-2xl p-2.5 sm:p-3.5 text-center">
                   <p className="text-lg sm:text-2xl font-extrabold text-[#0F766E] tabular-nums">
-                    {TOOLS.length}
+                    {totalCount}
                   </p>
-                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed truncate">
+                  <p className="text-[11px] font-semibold text-slate-600 mt-0.5 leading-relaxed truncate">
                     เครื่องมือพร้อมใช้
                   </p>
                 </div>
@@ -261,7 +335,7 @@ export function HomeClient() {
                   <p className="text-lg sm:text-2xl font-extrabold text-[#1E293B] tabular-nums">
                     100%
                   </p>
-                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed truncate">
+                  <p className="text-[11px] font-semibold text-slate-600 mt-0.5 leading-relaxed truncate">
                     Client-side
                   </p>
                 </div>
@@ -269,7 +343,7 @@ export function HomeClient() {
                   <p className="text-lg sm:text-2xl font-extrabold text-[#D97706] tabular-nums">
                     0 ฿
                   </p>
-                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5 leading-relaxed truncate">
+                  <p className="text-[11px] font-semibold text-slate-600 mt-0.5 leading-relaxed truncate">
                     ฟรีไม่ต้องล็อกอิน
                   </p>
                 </div>
@@ -292,8 +366,9 @@ export function HomeClient() {
                     <Link
                       key={tool.id}
                       href={tool.href}
+                      prefetch={false}
                       onClick={() => trackRecent(tool.slug)}
-                      className="group flex flex-col justify-between rounded-2xl border border-white/80 bg-white/85 p-3.5 hover:border-[#99F6E4] hover:bg-[#F0FDFA]/90 hover:-translate-y-0.5 transition-all shadow-xs"
+                      className="group flex flex-col justify-between rounded-2xl border border-white/80 bg-white/85 p-3.5 hover:border-[#99F6E4] hover:bg-[#F0FDFA]/90 hover:-translate-y-0.5 active:scale-[0.98] transition-all shadow-xs"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
@@ -337,10 +412,10 @@ export function HomeClient() {
                     : "text-slate-600 hover:bg-white/70 hover:text-[#0F766E]"
                 }`}
               >
-                ทั้งหมด ({TOOLS.length})
+                ทั้งหมด ({totalCount})
               </button>
               {TOOL_CATEGORIES.map((cat) => {
-                const count = TOOLS.filter((t) => t.category === cat.id).length;
+                const count = categoryCounts[cat.id] ?? 0;
                 const active = selectedCategory === cat.id;
                 return (
                   <button
@@ -378,8 +453,9 @@ export function HomeClient() {
                   <Link
                     key={tool.id}
                     href={tool.href}
+                    prefetch={false}
                     onClick={() => trackRecent(tool.slug)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#D97706] hover:text-[#0F766E] transition-colors"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#FDE68A] bg-white px-3.5 py-2 text-xs font-bold text-[#1E293B] hover:border-[#D97706] hover:text-[#0F766E] transition-colors"
                   >
                     <ToolIcon name={tool.iconName} className="h-3.5 w-3.5 text-[#0F766E]" />
                     <span>{tool.shortName}</span>
@@ -399,7 +475,7 @@ export function HomeClient() {
                 <button
                   type="button"
                   onClick={clearRecent}
-                  className="text-xs font-semibold text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="text-xs font-semibold text-slate-600 hover:text-[#0F766E] cursor-pointer"
                 >
                   ล้างประวัติ
                 </button>
@@ -409,8 +485,9 @@ export function HomeClient() {
                   <Link
                     key={tool.id}
                     href={tool.href}
+                    prefetch={false}
                     onClick={() => trackRecent(tool.slug)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-[#99F6E4] hover:text-[#0F766E] transition-colors"
                   >
                     <ToolIcon name={tool.iconName} className="h-3.5 w-3.5 text-[#0F766E]" />
                     <span>{tool.shortName}</span>
@@ -446,8 +523,9 @@ export function HomeClient() {
               <Link
                 key={`featured-${tool.id}`}
                 href={tool.href}
+                prefetch={false}
                 onClick={() => trackRecent(tool.slug)}
-                className="liquid-glass-card group flex items-center gap-3.5 rounded-2xl p-4 hover:-translate-y-0.5"
+                className="liquid-glass-card group flex items-center gap-3.5 rounded-2xl p-4 hover:-translate-y-0.5 active:scale-[0.99]"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F0FDFA] to-[#CCFBF1] border border-[#99F6E4] text-[#0F766E] group-hover:from-[#0F766E] group-hover:to-[#115E59] group-hover:text-white transition-all">
                   <ToolIcon name={tool.iconName} className="h-5 w-5" />
@@ -457,7 +535,7 @@ export function HomeClient() {
                     <span className="rounded-md bg-[#FFFBEB] border border-[#FDE68A] px-1.5 py-0.5 text-[10px] font-bold text-[#B45309]">
                       ยอดนิยม
                     </span>
-                    <span className="truncate text-[11px] font-medium text-slate-400">
+                    <span className="truncate text-[11px] font-medium text-slate-600">
                       {getCategoryLabel(tool.category)}
                     </span>
                   </div>
@@ -485,8 +563,8 @@ export function HomeClient() {
                 ? "เครื่องมือทั้งหมด"
                 : getCategoryLabel(selectedCategory)}
             </h2>
-            <p className="text-xs text-slate-500 tabular-nums">
-              แสดง {filteredTools.length} จาก {TOOLS.length} รายการ
+            <p className="text-xs text-slate-600 tabular-nums">
+              แสดง {displayedTotal} จาก {totalCount} รายการ
             </p>
           </div>
           {(query || selectedCategory !== "all") && (
@@ -531,8 +609,9 @@ export function HomeClient() {
                 <Link
                   key={tool.id}
                   href={tool.href}
+                  prefetch={false}
                   onClick={() => trackRecent(tool.slug)}
-                  className="liquid-glass-card group flex flex-col rounded-2xl p-6 hover:-translate-y-1"
+                  className="liquid-glass-card group flex flex-col rounded-2xl p-5 sm:p-6 hover:-translate-y-1 active:scale-[0.99]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#99F6E4] bg-gradient-to-br from-[#F0FDFA] to-[#CCFBF1]/70 text-[#0F766E] group-hover:from-[#0F766E] group-hover:to-[#115E59] group-hover:text-white transition-all">
@@ -598,21 +677,27 @@ export function HomeClient() {
               );
             })}
           </div>
-          {filteredTools.length > visibleCount && (
+          {displayedTotal > visibleCount && (
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => setVisibleCount((prev) => prev + 24)}
+                onClick={() => {
+                  ensureCatalogLoaded();
+                  setVisibleCount((prev) => prev + 24);
+                }}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-[#0F766E] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#115E59] transition-colors cursor-pointer tabular-nums"
               >
-                โหลดเพิ่มอีก 24 รายการ (เหลืออีก {filteredTools.length - visibleCount})
+                โหลดเพิ่มอีก 24 รายการ (เหลืออีก {displayedTotal - visibleCount})
               </button>
               <button
                 type="button"
-                onClick={() => setVisibleCount(filteredTools.length)}
+                onClick={() => {
+                  ensureCatalogLoaded();
+                  setVisibleCount(displayedTotal);
+                }}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#1E293B] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer tabular-nums"
               >
-                แสดงทั้งหมด ({filteredTools.length} รายการ)
+                แสดงทั้งหมด ({displayedTotal} รายการ)
               </button>
             </div>
           )}
@@ -657,7 +742,7 @@ export function HomeClient() {
             className="text-lg sm:text-xl font-bold text-[#1E293B] leading-relaxed"
           >
             ครบจบในเว็บเดียว:{" "}
-            <span className="tabular-nums">{TOOLS.length}</span>{" "}
+            <span className="tabular-nums">{totalCount}</span>{" "}
             เครื่องมือออนไลน์ฟรีเพื่อคนไทย
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -668,7 +753,7 @@ export function HomeClient() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {TOOL_CATEGORIES.map((cat) => {
-              const count = TOOLS.filter((t) => t.category === cat.id).length;
+              const count = categoryCounts[cat.id] ?? 0;
               return (
                 <button
                   key={cat.id}
